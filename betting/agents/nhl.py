@@ -1,8 +1,10 @@
-"""NHL agent: official results, a form-and-rating model, and moneyline prices."""
+"""NHL agent: official results and lineups, a team-and-player model, and moneyline prices."""
+import json
 import sqlite3
 import unicodedata
 from collections.abc import Callable
 from concurrent.futures import ThreadPoolExecutor
+from dataclasses import astuple
 from datetime import date, datetime, timedelta
 from pathlib import Path
 
@@ -10,7 +12,9 @@ from ..feeds import kalshi, nhl, odds_api, polymarket
 from ..feeds.common import Listing
 from ..feeds.http import FeedError
 from ..models import Event, Probs, Quote
-from ..nhl_model import Game, NHLModel, train
+from ..nhl_model import Lineups, NHLModel, train
+from ..nhl_players import Goalie, Lineup, Skater
+from ..nhl_types import Game
 from ..store import LOCAL
 
 TEAMS = {
@@ -34,6 +38,8 @@ WORKERS = 4
 GAMES = """CREATE TABLE IF NOT EXISTS nhl_games(
   id INTEGER PRIMARY KEY, season INTEGER, date TEXT, home TEXT, away TEXT,
   home_goals INTEGER, away_goals INTEGER, home_shots REAL, away_shots REAL)"""
+LINEUPS = "CREATE TABLE IF NOT EXISTS nhl_lineups(game_id INTEGER PRIMARY KEY, data TEXT)"
+LINEUP_BATCH = 200
 
 
 def _plain(name: str) -> str:
@@ -61,6 +67,7 @@ class NHLAgent:
         Path(db_path).parent.mkdir(parents=True, exist_ok=True)
         self.db = sqlite3.connect(db_path)
         self.db.execute(GAMES)
+        self.db.execute(LINEUPS)
         self._model: NHLModel | None = None
         self.sources: dict[str, Callable[[], list[Listing]]] = {
             "kalshi": lambda: kalshi.fetch("KXNHLGAME"),
@@ -95,11 +102,35 @@ class NHLAgent:
                 stored += len(games)
         return stored
 
+    def backfill_lineups(self) -> int:
+        """Store who played in every stored game that lacks it. Safe to stop and repeat."""
+        ids = [r[0] for r in self.db.execute(
+            "SELECT id FROM nhl_games WHERE id NOT IN (SELECT game_id FROM nhl_lineups) ORDER BY id")]
+        stored = 0
+        self._model = None
+        with ThreadPoolExecutor(WORKERS) as pool:
+            for i in range(0, len(ids), LINEUP_BATCH):
+                batch = ids[i:i + LINEUP_BATCH]
+                parsed = [(gid, nhl.parse_lineups(d))
+                          for gid, d in zip(batch, pool.map(nhl.fetch_boxscore, batch))]
+                rows = [(gid, json.dumps([astuple(side) for side in lines])) for gid, lines in parsed if lines]
+                with self.db:
+                    self.db.executemany("INSERT INTO nhl_lineups VALUES(?,?)", rows)
+                stored += len(rows)
+        return stored
+
+    def lineups(self) -> Lineups:
+        def side(data: list) -> Lineup:
+            return Lineup(tuple(Goalie(*g) for g in data[0]), tuple(Skater(*s) for s in data[1]))
+        return {gid: tuple(side(x) for x in json.loads(data))
+                for gid, data in self.db.execute("SELECT game_id, data FROM nhl_lineups")}
+
     def refresh(self, today: date) -> None:
         """Add games finished since the last stored one."""
         last = self.db.execute("SELECT MAX(date) FROM nhl_games").fetchone()[0]
         if last:
             self.backfill(date.fromisoformat(last), today)
+            self.backfill_lineups()
 
     def games(self) -> list[Game]:
         return [Game(r[0], r[1], date.fromisoformat(r[2]), *r[3:])
@@ -108,7 +139,7 @@ class NHLAgent:
     @property
     def model(self) -> NHLModel:
         if self._model is None:
-            self._model = train(self.games())
+            self._model = train(self.games(), self.lineups())
         return self._model
 
     # MarketAgent
@@ -150,11 +181,22 @@ class NHLAgent:
         return self.model.predict(*self._model_args(event))
 
     def context(self, event: Event) -> str:
-        f = self.model.tracker.features(*self._model_args(event))
+        f = self.model.state.features(*self._model_args(event))
         return (f"home minus away over the last 20 games: goal difference per game {f['goals']:+.2f}, "
                 f"shot difference per game {f['shots']:+.1f}; rating gap {f['elo']:+.0f} Elo; "
                 f"second night of a back-to-back: home {'yes' if f['home_b2b'] else 'no'}, "
-                f"away {'yes' if f['away_b2b'] else 'no'}")
+                f"away {'yes' if f['away_b2b'] else 'no'}; "
+                f"goalie edge {f['goalie']:+.2f} and skater edge {f['skaters']:+.2f} goals per game; "
+                f"{self.assumptions(event)} (guessed from recent starts, not confirmed)")
+
+    def assumptions(self, event: Event) -> str:
+        players, day = self.model.state.players, _local_day(event)
+        names = []
+        for team in (event.away, event.home):
+            line = players.expected(team_code(team), day)
+            name = line.goalies[0].name if line and line.goalies else "unknown"
+            names.append(f"{name} ({team})")
+        return "expected starters: " + ", ".join(names)
 
     def result(self, event: Event, now: datetime) -> str | None:
         gid = int(event.id.split(":")[1])

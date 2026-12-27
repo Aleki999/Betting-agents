@@ -2,7 +2,8 @@ import math, random
 from dataclasses import replace
 from datetime import date, timedelta
 import pytest
-from betting.nhl_model import Game, Tracker, backtest, train
+from betting.nhl_model import Tracker, backtest, train
+from betting.nhl_types import Game
 
 TEAMS = [f"T{i}" for i in range(12)]
 

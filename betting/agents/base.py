@@ -20,5 +20,8 @@ class MarketAgent(Protocol):
     def context(self, event: Event) -> str:
         """Short statistics summary handed to the research step."""
 
+    def assumptions(self, event: Event) -> str:
+        """What the model takes for granted and you should check, or an empty string."""
+
     def result(self, event: Event, now: datetime) -> str | None:
         """Winning outcome, 'void', or None while undecided."""

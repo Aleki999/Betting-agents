@@ -32,7 +32,7 @@ def run_picks(agent: MarketAgent, store: Store, researcher: Researcher | None, n
         forecasts[e.id] = {"A": market, "B": pool(market, agent.stats(e), MARKET_WEIGHT)}
     events = [e for e in events if e.id in forecasts]
 
-    notes: dict[str, str] = {}
+    notes = {(e.id, "B"): agent.assumptions(e) for e in events}
     if researcher:
         def ask(job: tuple[Event, Probs, str]) -> Forecast | str:
             try:
@@ -45,13 +45,13 @@ def run_picks(agent: MarketAgent, store: Store, researcher: Researcher | None, n
                 if isinstance(answer, str):
                     warnings.append(answer)
                 else:
-                    forecasts[e.id]["C"], notes[e.id] = answer.probs, answer.note
+                    forecasts[e.id]["C"], notes[e.id, "C"] = answer.probs, answer.note
 
     for e in events:
         store.add_event(e)
         store.add_quotes(e.id, quotes[e.id], now)
         for variant, probs in forecasts[e.id].items():
-            store.add_prediction(e.id, variant, probs, now, notes.get(e.id, "") if variant == "C" else "")
+            store.add_prediction(e.id, variant, probs, now, notes.get((e.id, variant), ""))
 
     reference = {q.book for e in events for q in quotes[e.id]} - set(bettable)
     days: dict = {}

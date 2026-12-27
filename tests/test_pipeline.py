@@ -35,6 +35,9 @@ class FakeAgent:
     def context(self, e):
         return "form"
 
+    def assumptions(self, e):
+        return "expected starters: X, Y"
+
     def result(self, e, now):
         return self.results.get(e.id)
 
@@ -123,7 +126,7 @@ def test_sheet_shows_what_to_bet_and_minimum_odds(store):
     picks(FakeAgent([event(1, 3)]), store, FakeResearch())
     text = render(store, "nhl", NOW, NOW + timedelta(hours=12), {"betmgm_ca_on"})
     assert "Away1 at Home1" in text and "BET" in text and "betmgm_ca_on" in text
-    assert "goalie out" in text
+    assert "goalie out" in text and "expected starters: X, Y" in text
 
 
 def test_sheet_marks_prices_you_cannot_bet(store):

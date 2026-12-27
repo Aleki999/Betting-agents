@@ -7,7 +7,10 @@ from datetime import date
 import numpy as np
 
 from .models import Probs
+from .nhl_players import Lineup, PlayerTracker
+from .nhl_types import Game
 from .odds import devig, pool
+from .scoring import Interval, interval
 
 WINDOW = 20          # games of recent form
 ELO_K = 6.0
@@ -17,21 +20,7 @@ MIN_TRAIN = 500
 POOL_WEIGHTS = (0.0, 0.25, 0.5, 0.7, 0.85, 1.0)  # market share of the pool
 
 
-@dataclass(frozen=True)
-class Game:
-    id: int
-    season: int
-    date: date
-    home: str
-    away: str
-    home_goals: int
-    away_goals: int
-    home_shots: float
-    away_shots: float
-
-    @property
-    def home_won(self) -> bool:
-        return self.home_goals > self.away_goals
+Lineups = dict[int, tuple[Lineup, Lineup]]  # game id -> home, away
 
 
 @dataclass
@@ -115,12 +104,33 @@ class Logistic:
         return 1 / (1 + np.exp(-(self.coef[0] + z @ self.coef[1:])))
 
 
-def _dataset(games: list[Game]) -> tuple[np.ndarray, np.ndarray, Tracker]:
-    tracker, rows = Tracker(), []
+class State:
+    """Team form and player ratings together, updated game by game."""
+
+    def __init__(self):
+        self.teams, self.players = Tracker(), PlayerTracker()
+
+    def features(self, home: str, away: str, day: date, season: int,
+                 known: tuple[Lineup, Lineup] | None = None) -> dict[str, float]:
+        """Uses `known` lineups when given, otherwise the ones to expect that morning."""
+        lines = known or (self.players.expected(home, day), self.players.expected(away, day))
+        return self.teams.features(home, away, day, season) | self.players.features(*lines)
+
+    def update(self, g: Game, lines: tuple[Lineup, Lineup] | None) -> None:
+        self.teams.update(g)
+        if lines:
+            self.players.update(g, *lines)
+
+
+def _dataset(games: list[Game], lineups: Lineups | None = None,
+             mode: str = "expected") -> tuple[np.ndarray, np.ndarray, State]:
+    state, rows, lineups = State(), [], lineups or {}
     for g in games:
-        rows.append(list(tracker.features(g.home, g.away, g.date, g.season).values()))
-        tracker.update(g)
-    return np.array(rows, float), np.array([g.home_won for g in games], float), tracker
+        lines = lineups.get(g.id)
+        f = state.features(g.home, g.away, g.date, g.season, lines if mode == "known" else None)
+        rows.append(list(f.values()))
+        state.update(g, lines)
+    return np.array(rows, float), np.array([g.home_won for g in games], float), state
 
 
 def _ordered(games: list[Game]) -> list[Game]:
@@ -130,19 +140,19 @@ def _ordered(games: list[Game]) -> list[Game]:
 @dataclass
 class NHLModel:
     logistic: Logistic
-    tracker: Tracker
+    state: State
 
     def predict(self, home: str, away: str, day: date, season: int) -> Probs:
-        f = self.tracker.features(home, away, day, season)
+        f = self.state.features(home, away, day, season)
         p = float(self.logistic(np.array(list(f.values()), float))[0])
         return {"home": p, "away": 1 - p}
 
 
-def train(games: list[Game]) -> NHLModel:
+def train(games: list[Game], lineups: Lineups | None = None) -> NHLModel:
     if len(games) < MIN_TRAIN:
         raise ValueError(f"only {len(games)} past games stored, need {MIN_TRAIN}: run backfill")
-    x, y, tracker = _dataset(_ordered(games))
-    return NHLModel(Logistic.fit(x, y), tracker)
+    x, y, state = _dataset(_ordered(games), lineups)
+    return NHLModel(Logistic.fit(x, y), state)
 
 
 @dataclass
@@ -155,6 +165,7 @@ class Backtest:
     market_log_loss: float | None = None
     stats_log_loss_on_market_games: float | None = None
     pooled_log_loss: dict[float, float] = field(default_factory=dict)
+    gain_vs_market: dict[float, Interval] = field(default_factory=dict)  # 95% range, per market share
 
 
 def _loss(p: np.ndarray, y: np.ndarray) -> float:
@@ -162,13 +173,15 @@ def _loss(p: np.ndarray, y: np.ndarray) -> float:
 
 
 def backtest(games: list[Game],
-             closing: dict[tuple[str, str, str], tuple[float, float]] | None = None) -> Backtest:
+             closing: dict[tuple[str, str, str], tuple[float, float]] | None = None,
+             lineups: Lineups | None = None, mode: str = "expected") -> Backtest:
     """Predict each season with a model fitted only on the seasons before it.
 
     `closing` maps (date, home, away) to decimal (home, away) odds.
+    `mode` is "expected" (lineups guessed that morning) or "known" (confirmed before the game).
     """
     games = _ordered(games)
-    x, y, _ = _dataset(games)
+    x, y, _ = _dataset(games, lineups, mode)
     seasons = np.array([g.season for g in games])
     p, base, tested = np.zeros(len(games)), np.zeros(len(games)), np.zeros(len(games), bool)
     for s in sorted(set(seasons)):
@@ -198,4 +211,8 @@ def backtest(games: list[Game],
         for w in POOL_WEIGHTS:
             pooled = [pool(m, {"home": q, "away": 1 - q}, w)["home"] for m, q in zip(market, p[idx])]
             out.pooled_log_loss[w] = _loss(np.array(pooled), y[idx])
+            gains = [math.log(q if won else 1 - q) - math.log(m["home"] if won else 1 - m["home"])
+                     for q, m, won in zip(pooled, market, y[idx])]
+            if len(gains) > 1:
+                out.gain_vs_market[w] = interval(gains)
     return out

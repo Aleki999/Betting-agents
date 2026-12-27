@@ -22,9 +22,10 @@ def render(store: Store, agent: str, start: datetime, end: datetime, bettable: C
         out += [f"## {e.away} at {e.home}, {e.start.astimezone(LOCAL):%-I:%M %p} Toronto time", "",
                 HEAD.format(home=e.home, away=e.away)]
         names = {"home": e.home, "away": e.away}
-        note = ""
+        notes = []
         for variant, (probs, ts, text) in store.predictions(e.id).items():
-            note = text or note
+            if text:
+                notes.append(f"{'Research' if variant == 'C' else 'Model assumes'}: {text}")
             quotes: list[Quote] = store.quotes_at(e.id, ts)
             best = best_quote(probs, usable_quotes(quotes, {q.book for q in quotes} - set(bettable)))
             bet = store.bet(e.id, variant)
@@ -34,7 +35,7 @@ def render(store: Store, agent: str, start: datetime, end: datetime, bettable: C
                                for o in ("home", "away"))
             out.append(f"| {variant} | {sides} | {names[best.outcome]} {best.odds:.2f} {best.book}{star} "
                        f"| {f'**BET** {bet.stake:.2f}' if bet else 'PASS'} |")
-        out += ["", f"Research: {note}", ""] if note else [""]
+        out += [""] + [line for n in notes for line in (n, "")]
     if not events:
         out.append("No predicted games in this window.")
     if unavailable:

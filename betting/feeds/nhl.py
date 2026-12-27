@@ -2,7 +2,8 @@
 from dataclasses import dataclass
 from datetime import date, datetime
 
-from ..nhl_model import Game
+from ..nhl_players import Goalie, Lineup, Skater
+from ..nhl_types import Game
 from .http import get_json
 
 URL = "https://api-web.nhle.com/v1"
@@ -31,6 +32,27 @@ def parse_results(data: dict) -> list[Game]:
                  g["homeTeam"]["score"], g["awayTeam"]["score"],
                  g["homeTeam"].get("sog", 0), g["awayTeam"].get("sog", 0))
             for g in data["games"] if g["gameType"] in COUNTED and g["gameState"] in FINAL]
+
+
+def parse_lineups(data: dict) -> tuple[Lineup, Lineup] | None:
+    """Home and away players who dressed, or None when the box score is not filled in."""
+    sides = data.get("playerByGameStats")
+    if not sides:
+        return None
+
+    def side(name: str) -> Lineup:
+        t = sides[name]
+        return Lineup(
+            tuple(Goalie(g["playerId"], bool(g.get("starter")), g.get("shotsAgainst", 0),
+                         g.get("saves", 0), g.get("name", {}).get("default", ""))
+                  for g in t["goalies"]),
+            tuple(Skater(p["playerId"], pos, p.get("goals", 0), p.get("assists", 0), p.get("sog", 0))
+                  for group, pos in (("forwards", "F"), ("defense", "D")) for p in t[group]))
+    return side("homeTeam"), side("awayTeam")
+
+
+def fetch_boxscore(game_id: int) -> dict:
+    return get_json(f"{URL}/gamecenter/{game_id}/boxscore")
 
 
 def fetch_schedule(day: date) -> dict:

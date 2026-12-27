@@ -32,6 +32,13 @@ def load_closing(path: Path) -> dict[tuple[str, str, str], tuple[float, float]]:
     return out
 
 
+def _gain(r: Backtest, w: float) -> str:
+    if w == 1 or w not in r.gain_vs_market:
+        return ""
+    low, mean, high = (1000 * v for v in r.gain_vs_market[w])
+    return f"   gain over market x1000: {mean:+.2f} (95% range {low:+.2f} to {high:+.2f})"
+
+
 def print_backtest(r: Backtest) -> None:
     print(f"Games predicted: {r.games} (each season uses a model trained on earlier seasons only)")
     print("Log loss, lower is better:")
@@ -44,7 +51,7 @@ def print_backtest(r: Backtest) -> None:
         print(f"Against market prices on {r.market_games} games, log loss:")
         print(f"  market {r.market_log_loss:.4f}   stats {r.stats_log_loss_on_market_games:.4f}")
         for w, loss in r.pooled_log_loss.items():
-            print(f"  {w:.0%} market, {1 - w:.0%} stats: {loss:.4f}")
+            print(f"  {w:.0%} market, {1 - w:.0%} stats: {loss:.4f}{_gain(r, w)}")
 
 
 def print_report(store: Store, agent: str) -> None:
@@ -83,6 +90,8 @@ def main(argv: list[str] | None = None) -> None:
     p.add_argument("--out", type=Path, default=Path("data/kalshi_nhl.csv"))
     p = sub.add_parser("backtest", help="test the stats model on past seasons")
     p.add_argument("--odds", type=Path, help="CSV: date,home,away,home_odds,away_odds")
+    p.add_argument("--lineups", choices=("expected", "known"), default="expected",
+                   help="guessed that morning, or confirmed just before the game")
     p = sub.add_parser("picks", help="predict upcoming games and write the pick sheet")
     p.add_argument("--hours", type=float, default=14)
     p.add_argument("--no-research", action="store_true", help="skip version C (no Claude API cost)")
@@ -101,10 +110,12 @@ def main(argv: list[str] | None = None) -> None:
     try:
         if args.cmd == "backfill":
             print(f"Stored {agent.backfill(date(args.since, 10, 1), today)} games")
+            print(f"Stored lineups for {agent.backfill_lineups()} games")
         elif args.cmd == "market-history":
             print(f"Added {kalshi_history.download('KXNHLGAME', args.out)} games to {args.out}")
         elif args.cmd == "backtest":
-            print_backtest(backtest(agent.games(), load_closing(args.odds) if args.odds else None))
+            print_backtest(backtest(agent.games(), load_closing(args.odds) if args.odds else None,
+                                     agent.lineups(), args.lineups))
         elif args.cmd == "picks":
             if len(agent.games()) < MIN_TRAIN:
                 raise SystemExit("No past games stored yet. Run: betting backfill")

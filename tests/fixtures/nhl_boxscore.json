@@ -1,0 +1,302 @@
+{
+ "id": 2026020590,
+ "gameState": "OFF",
+ "playerByGameStats": {
+  "awayTeam": {
+   "forwards": [
+    {
+     "playerId": 8480281,
+     "toi": "13:47",
+     "goals": 0,
+     "assists": 1,
+     "sog": 1
+    },
+    {
+     "playerId": 8480023,
+     "toi": "21:38",
+     "goals": 0,
+     "assists": 0,
+     "sog": 3
+    },
+    {
+     "playerId": 8483516,
+     "toi": "19:32",
+     "goals": 0,
+     "assists": 0,
+     "sog": 3
+    },
+    {
+     "playerId": 8480459,
+     "toi": "14:42",
+     "goals": 1,
+     "assists": 0,
+     "sog": 2
+    },
+    {
+     "playerId": 8481013,
+     "toi": "13:11",
+     "goals": 0,
+     "assists": 0,
+     "sog": 2
+    },
+    {
+     "playerId": 8483463,
+     "toi": "13:06",
+     "goals": 0,
+     "assists": 1,
+     "sog": 1
+    },
+    {
+     "playerId": 8477527,
+     "toi": "07:23",
+     "goals": 0,
+     "assists": 0,
+     "sog": 1
+    },
+    {
+     "playerId": 8482089,
+     "toi": "15:49",
+     "goals": 0,
+     "assists": 0,
+     "sog": 0
+    },
+    {
+     "playerId": 8481580,
+     "toi": "14:09",
+     "goals": 0,
+     "assists": 0,
+     "sog": 0
+    },
+    {
+     "playerId": 8482077,
+     "toi": "17:48",
+     "goals": 0,
+     "assists": 0,
+     "sog": 7
+    },
+    {
+     "playerId": 8482745,
+     "toi": "11:02",
+     "goals": 0,
+     "assists": 0,
+     "sog": 4
+    },
+    {
+     "playerId": 8477402,
+     "toi": "19:43",
+     "goals": 0,
+     "assists": 0,
+     "sog": 2
+    }
+   ],
+   "defense": [
+    {
+     "playerId": 8481598,
+     "toi": "28:04",
+     "goals": 0,
+     "assists": 0,
+     "sog": 3
+    },
+    {
+     "playerId": 8475764,
+     "toi": "21:36",
+     "goals": 0,
+     "assists": 0,
+     "sog": 2
+    },
+    {
+     "playerId": 8482733,
+     "toi": "14:54",
+     "goals": 0,
+     "assists": 0,
+     "sog": 0
+    },
+    {
+     "playerId": 8478443,
+     "toi": "17:07",
+     "goals": 0,
+     "assists": 0,
+     "sog": 0
+    },
+    {
+     "playerId": 8476892,
+     "toi": "25:01",
+     "goals": 0,
+     "assists": 0,
+     "sog": 0
+    },
+    {
+     "playerId": 8482111,
+     "toi": "18:28",
+     "goals": 0,
+     "assists": 0,
+     "sog": 1
+    }
+   ],
+   "goalies": [
+    {
+     "playerId": 8480981,
+     "starter": true,
+     "toi": "65:00",
+     "shotsAgainst": 30,
+     "saves": 29
+    },
+    {
+     "playerId": 8476412,
+     "starter": false,
+     "toi": "00:00",
+     "shotsAgainst": 0,
+     "saves": 0
+    }
+   ]
+  },
+  "homeTeam": {
+   "forwards": [
+    {
+     "playerId": 8482518,
+     "toi": "09:00",
+     "goals": 0,
+     "assists": 0,
+     "sog": 1
+    },
+    {
+     "playerId": 8478010,
+     "toi": "22:54",
+     "goals": 0,
+     "assists": 0,
+     "sog": 4
+    },
+    {
+     "playerId": 8484770,
+     "toi": "14:24",
+     "goals": 0,
+     "assists": 0,
+     "sog": 4
+    },
+    {
+     "playerId": 8479705,
+     "toi": "07:56",
+     "goals": 0,
+     "assists": 0,
+     "sog": 1
+    },
+    {
+     "playerId": 8476878,
+     "toi": "14:03",
+     "goals": 0,
+     "assists": 0,
+     "sog": 2
+    },
+    {
+     "playerId": 8477149,
+     "toi": "08:24",
+     "goals": 0,
+     "assists": 0,
+     "sog": 0
+    },
+    {
+     "playerId": 8477404,
+     "toi": "22:58",
+     "goals": 1,
+     "assists": 0,
+     "sog": 3
+    },
+    {
+     "playerId": 8478519,
+     "toi": "18:23",
+     "goals": 0,
+     "assists": 0,
+     "sog": 0
+    },
+    {
+     "playerId": 8476453,
+     "toi": "24:37",
+     "goals": 0,
+     "assists": 1,
+     "sog": 3
+    },
+    {
+     "playerId": 8482201,
+     "toi": "11:47",
+     "goals": 0,
+     "assists": 0,
+     "sog": 3
+    },
+    {
+     "playerId": 8481624,
+     "toi": "18:41",
+     "goals": 0,
+     "assists": 0,
+     "sog": 2
+    }
+   ],
+   "defense": [
+    {
+     "playerId": 8481719,
+     "toi": "24:14",
+     "goals": 0,
+     "assists": 0,
+     "sog": 1
+    },
+    {
+     "playerId": 8474151,
+     "toi": "15:29",
+     "goals": 0,
+     "assists": 0,
+     "sog": 0
+    },
+    {
+     "playerId": 8480426,
+     "toi": "24:12",
+     "goals": 0,
+     "assists": 0,
+     "sog": 2
+    },
+    {
+     "playerId": 8474590,
+     "toi": "20:47",
+     "goals": 0,
+     "assists": 1,
+     "sog": 2
+    },
+    {
+     "playerId": 8475167,
+     "toi": "17:44",
+     "goals": 0,
+     "assists": 0,
+     "sog": 1
+    },
+    {
+     "playerId": 8478416,
+     "toi": "15:36",
+     "goals": 0,
+     "assists": 0,
+     "sog": 0
+    },
+    {
+     "playerId": 8482655,
+     "toi": "19:16",
+     "goals": 0,
+     "assists": 0,
+     "sog": 1
+    }
+   ],
+   "goalies": [
+    {
+     "playerId": 8483710,
+     "starter": false,
+     "toi": "00:00",
+     "shotsAgainst": 0,
+     "saves": 0
+    },
+    {
+     "playerId": 8476883,
+     "starter": true,
+     "toi": "63:35",
+     "shotsAgainst": 32,
+     "saves": 31
+    }
+   ]
+  }
+ }
+}
