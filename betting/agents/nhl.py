@@ -65,7 +65,7 @@ class NHLAgent:
     def __init__(self, db_path: str | Path, odds_key: str | None = None,
                  regions: list[str] | None = None):
         Path(db_path).parent.mkdir(parents=True, exist_ok=True)
-        self.db = sqlite3.connect(db_path)
+        self.db = sqlite3.connect(db_path, timeout=300)
         self.db.execute(GAMES)
         self.db.execute(LINEUPS)
         self._model: NHLModel | None = None

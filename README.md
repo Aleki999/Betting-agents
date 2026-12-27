@@ -17,7 +17,21 @@ every game, and you can bet by hand if you choose.
 
 B minus A shows what data is worth. C minus B shows what AI research is worth.
 
-## Setup
+## Setup on a Mac
+
+Needs Python 3.11 or newer from https://www.python.org/downloads/. Use your home folder,
+because macOS blocks scheduled jobs from Desktop, Documents and Downloads.
+
+```bash
+cd ~ && git clone https://github.com/Aleki999/Betting-agents.git && ./Betting-agents/setup_mac.sh
+```
+
+It asks for your odds key, downloads past games and starts a daily schedule: grading at
+6:10, picks at 10:10, book comparison at 17:10, closing prices every 30 minutes. Jobs
+missed while the Mac sleeps run once when it wakes; jobs missed while it is off do not run.
+Results are in `reports/` and `logs/`. `./stop_mac.sh` removes the schedule.
+
+## Setup elsewhere
 
 Needs Python 3.11 or newer.
 
@@ -53,7 +67,7 @@ betting backfill
 A prediction is locked once made. Running `picks` again only adds new games.
 `snapshot` uses odds credits only when a game you follow starts within 45 minutes.
 
-Example schedule for `crontab -e`, with your own path, on a computer set to Toronto time:
+On a Mac, `setup_mac.sh` does this for you. Example schedule for `crontab -e` on Linux, with your own path, on a computer set to Toronto time:
 
 ```
 0 10 * * *    cd /path/to/Betting-agents && .venv/bin/betting picks

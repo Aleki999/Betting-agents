@@ -98,3 +98,13 @@ def test_postponed_game_keeps_its_original_start(store):
     store.add_event(replace(EV, start=START + timedelta(days=20)))
     predict(store)
     assert store.unsettled("nhl", START + timedelta(hours=2))[0].start == START + timedelta(hours=1)
+
+
+def test_waits_for_another_job_that_is_writing(tmp_path):
+    import sqlite3
+    import threading
+    s = Store(tmp_path / "t.db")
+    other = sqlite3.connect(tmp_path / "t.db", check_same_thread=False, isolation_level=None)
+    other.execute("BEGIN IMMEDIATE")
+    threading.Timer(6, lambda: other.execute("COMMIT")).start()
+    s.add_event(Event("x:1", "x", datetime(2026, 1, 1, tzinfo=timezone.utc), "H", "A"))
