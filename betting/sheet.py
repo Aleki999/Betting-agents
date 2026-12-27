@@ -7,14 +7,15 @@ from .odds import min_odds
 from .store import LOCAL, Store
 from .strategy import MIN_EV, best_quote, usable_quotes
 
-HEAD = ("| Version | {home} | {away} | Side to watch | Bet only at or above | Best price | Verdict |\n"
-        "|---|---|---|---|---|---|---|")
+HEAD = ("| Version | {home} | {away} | Best value seen | Verdict |\n"
+        "|---|---|---|---|---|")
 
 
 def render(store: Store, agent: str, start: datetime, end: datetime, bettable: Collection[str]) -> str:
     events = store.events_between(agent, start, end)
     out = [f"# {agent.upper()} picks, {start.astimezone(LOCAL):%a %b %-d %Y}", "",
            "A = market odds only. B = A plus the stats model. C = B plus AI research. "
+           "\"Bet at 2.10+\" means skip it if your book pays less than 2.10. "
            "Odds are decimal. Stakes are paper money from a 1000 bankroll.", ""]
     unavailable = False
     for e in events:
@@ -29,10 +30,10 @@ def render(store: Store, agent: str, start: datetime, end: datetime, bettable: C
             bet = store.bet(e.id, variant)
             star = "" if best.book in bettable else "*"
             unavailable |= bool(star)
-            out.append(
-                f"| {variant} | {probs['home']:.1%} | {probs['away']:.1%} | {names[best.outcome]} "
-                f"| {min_odds(probs[best.outcome], MIN_EV):.2f} | {best.odds:.2f} {best.book}{star} "
-                f"| {f'**BET** {bet.stake:.2f}' if bet else 'PASS'} |")
+            sides = " | ".join(f"{probs[o]:.1%}, bet at {min_odds(probs[o], MIN_EV):.2f}+"
+                               for o in ("home", "away"))
+            out.append(f"| {variant} | {sides} | {names[best.outcome]} {best.odds:.2f} {best.book}{star} "
+                       f"| {f'**BET** {bet.stake:.2f}' if bet else 'PASS'} |")
         out += ["", f"Research: {note}", ""] if note else [""]
     if not events:
         out.append("No predicted games in this window.")

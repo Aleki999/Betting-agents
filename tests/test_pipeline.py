@@ -131,3 +131,10 @@ def test_sheet_marks_prices_you_cannot_bet(store):
     picks(FakeAgent([event(1, 3)], quotes=q), store)
     text = render(store, "nhl", NOW, NOW + timedelta(hours=12), {"betmgm_ca_on"})
     assert "kalshi*" in text and "not available to you" in text
+
+
+def test_sheet_gives_minimum_odds_for_both_sides(store):
+    q = [Quote("betmgm_ca_on", "home", 1.9), Quote("betmgm_ca_on", "away", 1.9)]
+    picks(FakeAgent([event(1, 3)], quotes=q), store)
+    text = render(store, "nhl", NOW, NOW + timedelta(hours=12), {"betmgm_ca_on"})
+    assert "| A | 50.0%, bet at 2.06+ | 50.0%, bet at 2.06+ |" in text

@@ -62,8 +62,8 @@ Example schedule for `crontab -e`, with your own path, on a computer set to Toro
 
 ## Reading the pick sheet
 
-- **Bet only at or above**: the lowest odds that still leave a 3% expected profit.
-  If your book offers less, skip the game.
+- **57.6%, bet at 1.79+**: the version gives this team a 57.6% chance, and 1.79 is
+  the lowest price that still leaves a 3% expected profit. If your book pays less, skip it.
 - **PASS** is the normal answer. Most prices are fair.
 - `*` marks a price shown for comparison that you cannot bet, such as Kalshi.
 
