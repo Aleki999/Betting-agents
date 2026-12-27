@@ -39,10 +39,14 @@ def test_no_usable_price():
 def test_download_resumes_without_asking_again(tmp_path, monkeypatch):
     asked = []
     monkeypatch.setattr(kh, "fetch_markets", lambda series: [market("LA"), market("UTA")])
-    monkeypatch.setattr(kh, "fetch_candles", lambda g: asked.append(g.ticker) or [candle(0, "0.5", "0.5200")])
+    def fetch(games):
+        asked.extend(g.ticker for g in games)
+        return {g.ticker: [candle(0, "0.5", "0.5200")] for g in games}
+    monkeypatch.setattr(kh, "archive_cutoff", lambda: datetime(2026, 11, 14, tzinfo=timezone.utc))
+    monkeypatch.setattr(kh, "fetch_recent", fetch)
     out = tmp_path / "k.csv"
-    assert kh.download("KXNHLGAME", out, pause=0) == 1
-    assert kh.download("KXNHLGAME", out, pause=0) == 0
+    assert kh.download("KXNHLGAME", out) == 1
+    assert kh.download("KXNHLGAME", out) == 0
     assert len(asked) == 1
     from betting.cli import load_closing
     [(key, odds)] = load_closing(out).items()
@@ -50,9 +54,21 @@ def test_download_resumes_without_asking_again(tmp_path, monkeypatch):
 
 
 def test_resuming_a_run_that_stopped_before_any_game_keeps_one_header(tmp_path, monkeypatch):
-    monkeypatch.setattr(kh, "fetch_candles", lambda g: [])
+    monkeypatch.setattr(kh, "archive_cutoff", lambda: START)
     monkeypatch.setattr(kh, "fetch_markets", lambda series: [])
     out = tmp_path / "k.csv"
-    kh.download("KXNHLGAME", out, pause=0)
-    kh.download("KXNHLGAME", out, pause=0)
+    kh.download("KXNHLGAME", out)
+    kh.download("KXNHLGAME", out)
     assert out.read_text().count("home_odds") == 1
+
+
+def test_recent_games_are_fetched_by_day_and_old_ones_from_the_archive(tmp_path, monkeypatch):
+    old = "KXNHLGAME-25DEC26MTLBOS"
+    archived = {**market("BOS", old), "expected_expiration_time": "2025-12-27T06:00:00Z"}
+    monkeypatch.setattr(kh, "fetch_markets", lambda s: [archived, market("LA"), market("SJ", "KXNHLGAME-26DEC26VGKSJ")])
+    monkeypatch.setattr(kh, "archive_cutoff", lambda: datetime(2026, 11, 14, tzinfo=timezone.utc))
+    calls = []
+    monkeypatch.setattr(kh, "fetch_recent", lambda gs: calls.append(len(gs)) or {})
+    monkeypatch.setattr(kh, "fetch_archived", lambda g: calls.append(g.ticker) or [])
+    kh.download("KXNHLGAME", tmp_path / "k.csv")
+    assert calls == [2, old + "-BOS"]

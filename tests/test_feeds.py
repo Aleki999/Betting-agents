@@ -73,3 +73,34 @@ def test_errors_never_show_the_api_key(monkeypatch):
     with pytest.raises(http.FeedError) as e:
         odds_api.fetch("SECRET", "icehockey_nhl", ["ca"])
     assert "SECRET" not in str(e.value) and e.value.__cause__ is None and e.value.__suppress_context__
+
+
+class Reply:
+    def __init__(self, status, headers=None):
+        self.status_code, self.headers, self.ok = status, headers or {}, status == 200
+
+    def json(self):
+        return {"done": True}
+
+
+def test_waits_as_long_as_a_throttling_server_asks(monkeypatch):
+    replies = [Reply(429, {"x-ratelimit-reset": "2.5"}), Reply(429, {"Retry-After": "4"}), Reply(200)]
+    waits = []
+    monkeypatch.setattr(http.session, "get", lambda *a, **k: replies.pop(0))
+    monkeypatch.setattr(http.time, "sleep", waits.append)
+    assert http.get_json("https://x.test/a") == {"done": True}
+    assert waits == [2.5, 4.0]
+
+
+def test_gives_up_on_endless_throttling(monkeypatch):
+    monkeypatch.setattr(http.session, "get", lambda *a, **k: Reply(429))
+    monkeypatch.setattr(http.time, "sleep", lambda s: None)
+    with pytest.raises(http.FeedError, match="429"):
+        http.get_json("https://x.test/a")
+
+
+def test_long_waits_are_not_accepted(monkeypatch):
+    monkeypatch.setattr(http.session, "get", lambda *a, **k: Reply(429, {"Retry-After": "86400"}))
+    monkeypatch.setattr(http.time, "sleep", lambda s: pytest.fail("should not wait a day"))
+    with pytest.raises(http.FeedError, match="429"):
+        http.get_json("https://x.test/a")

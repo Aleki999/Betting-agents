@@ -63,42 +63,60 @@ def fetch_markets(series: str) -> list[dict]:
     return markets
 
 
-def _archived_before() -> datetime:
+def archive_cutoff() -> datetime:
+    """Games settled before this moment are only in the archive."""
     return datetime.fromisoformat(get_json(f"{BASE}/historical/cutoff")["market_settled_ts"])
 
 
-_cutoff: list[datetime] = []
+def _window(first: datetime, last: datetime) -> dict:
+    return {"start_ts": int(first.timestamp()) - 3 * 3600, "end_ts": int(last.timestamp()),
+            "period_interval": 60}
 
 
-def fetch_candles(g: PastGame) -> list[dict]:
-    if not _cutoff:
-        _cutoff.append(_archived_before())
-    end = int(g.start.timestamp())
-    params = {"start_ts": end - 3 * 3600, "end_ts": end, "period_interval": 60}
-    if g.start < _cutoff[0]:
-        return get_json(f"{BASE}/historical/markets/{g.ticker}/candlesticks", params)["candlesticks"]
-    reply = get_json(f"{BASE}/markets/candlesticks", {"market_tickers": g.ticker, **params})
-    return [c for m in reply["markets"] for c in m["candlesticks"]]
+def fetch_recent(games: list[PastGame]) -> dict[str, list[dict]]:
+    """Candles for one day's games in a single request."""
+    reply = get_json(f"{BASE}/markets/candlesticks", {
+        "market_tickers": ",".join(g.ticker for g in games),
+        **_window(min(g.start for g in games), max(g.start for g in games))})
+    return {m["market_ticker"]: m["candlesticks"] for m in reply["markets"]}
 
 
-def download(series: str, out: Path, pause: float = 0.3) -> int:
+def fetch_archived(g: PastGame) -> list[dict]:
+    return get_json(f"{BASE}/historical/markets/{g.ticker}/candlesticks",
+                    _window(g.start, g.start))["candlesticks"]
+
+
+def download(series: str, out: Path) -> int:
     """Append closing prices not in `out` yet. Safe to stop and run again."""
     done = set()
     if out.exists():
         with open(out, newline="", encoding="utf-8") as f:
             done = {(r["date"], r["home"], r["away"]) for r in csv.DictReader(f)}
     out.parent.mkdir(parents=True, exist_ok=True)
+    games = [g for g in past_games(fetch_markets(series))
+             if (g.day.isoformat(), g.home, g.away) not in done]
+    cutoff = archive_cutoff()
+    recent: dict[date, list[PastGame]] = {}
+    for g in games:
+        if g.start >= cutoff:
+            recent.setdefault(g.day, []).append(g)
     added = 0
     with open(out, "a", newline="", encoding="utf-8", buffering=1) as f:
         w = csv.writer(f)
         if not f.tell():
             w.writerow(FIELDS)
-        for g in past_games(fetch_markets(series)):
-            if (g.day.isoformat(), g.home, g.away) in done:
-                continue
-            p = closing_probability(fetch_candles(g), g.start)
-            if p is not None:
-                w.writerow([g.day, g.home, g.away, f"{1 / p:.4f}", f"{1 / (1 - p):.4f}"])
-                added += 1
-            time.sleep(pause)
+
+        def save(g: PastGame, candles: list[dict]) -> int:
+            p = closing_probability(candles, g.start)
+            if p is None:
+                return 0
+            w.writerow([g.day, g.home, g.away, f"{1 / p:.4f}", f"{1 / (1 - p):.4f}"])
+            return 1
+        for day in recent.values():
+            candles = fetch_recent(day)
+            added += sum(save(g, candles.get(g.ticker, [])) for g in day)
+        for g in games:
+            if g.start < cutoff:
+                added += save(g, fetch_archived(g))
+                time.sleep(0.5)
     return added
