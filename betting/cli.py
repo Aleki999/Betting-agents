@@ -1,4 +1,4 @@
-"""Command line: betting backfill | market-history | backtest | picks | snapshot | settle | report"""
+"""Command line: betting backfill | market-history | backtest | picks | snapshot | settle | report | compare"""
 import argparse
 import csv
 import os
@@ -7,12 +7,13 @@ from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
 from .agents.nhl import NHLAgent, team_code
+from .books import book_table, value_now
 from .feeds import kalshi_history
 from .feeds.http import FeedError
 from .nhl_model import MIN_TRAIN, Backtest, backtest
 from .pipeline import run_picks, run_settle, run_snapshot
 from .research import Researcher
-from .scoring import MIN_BETS, MIN_GAMES, scoreboard
+from .scoring import MIN_BETS, MIN_GAMES, interval, scoreboard
 from .sheet import render
 from .store import LOCAL, Store
 
@@ -74,6 +75,27 @@ def print_report(store: Store, agent: str) -> None:
     print(f"\nA verdict needs {MIN_GAMES} graded games and {MIN_BETS} bets with a closing price.")
 
 
+def print_compare(store: Store, agent: str, books: list[str], found: list, games: int) -> None:
+    print(f"Prices at your books worth at least 3% now, over {games} upcoming games:")
+    for v in found:
+        print(f"  {v.event.start.astimezone(LOCAL):%a %-I:%M %p}  {v.team}  {v.odds:.2f} at {v.book}  {v.value:+.1%}")
+    if not found:
+        print("  none")
+    table = book_table(store, agent, books)
+    print("\nYour books so far (fair price = Pinnacle, Kalshi, Polymarket and betting exchanges):")
+    print(f"  {'book':<26}{'games':>6}{'cut':>7}{'best price':>12}{'value bets':>12}"
+          f"{'vs closing price':>28}{'return':>28}")
+
+    def span(xs: list[float]) -> str:
+        r = interval(xs)
+        return f"{r[1]:+.1%} ({r[0]:+.1%} to {r[2]:+.1%})" if r else "n/a"
+    for name, s in sorted(table.items(), key=lambda t: t[1].cut):
+        print(f"  {name:<26}{s.games:>6}{s.cut:>7.1%}{s.best_price_share:>12.0%}{s.value_bets:>12}"
+              f"{span(s.clv):>28}{span(s.returns):>28}")
+    if not table:
+        print("  no prices recorded yet")
+
+
 def make_researcher() -> Researcher:
     import anthropic
     return Researcher(anthropic.Anthropic())
@@ -99,6 +121,8 @@ def main(argv: list[str] | None = None) -> None:
     p.add_argument("--minutes", type=float, default=45)
     sub.add_parser("settle", help="grade finished games")
     sub.add_parser("report", help="show whether analysis is beating the market")
+    p = sub.add_parser("compare", help="find generous prices at your books and score each book")
+    p.add_argument("--hours", type=float, default=36)
     args = ap.parse_args(argv)
 
     cfg = tomllib.loads(Path(args.config).read_text()) if Path(args.config).exists() else {}
@@ -135,6 +159,16 @@ def main(argv: list[str] | None = None) -> None:
             warnings += run_snapshot(agent, store, now, timedelta(minutes=args.minutes))
         elif args.cmd == "settle":
             print(f"Settled {run_settle(agent, store, now)} games")
+        elif args.cmd == "compare":
+            if "the odds api" not in agent.sources:
+                raise SystemExit("compare needs sportsbook prices: set ODDS_API_KEY (see README)")
+            events = agent.upcoming(now, now + timedelta(hours=args.hours))
+            quotes, warnings = agent.quotes(events) if events else ({}, [])
+            for e in events:
+                store.add_event(e)
+                store.add_quotes(e.id, quotes[e.id], now)
+            books = cfg.get("books", [])
+            print_compare(store, agent.key, books, value_now(events, quotes, books), len(events))
         elif args.cmd == "report":
             print_report(store, agent.key)
     except (FeedError, ValueError) as e:

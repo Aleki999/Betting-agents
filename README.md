@@ -45,20 +45,41 @@ betting backfill
 |---|---|---|
 | `betting picks` | once a day, before the first game | predicts every game in the next 14 hours, writes `reports/nhl-<date>.md` |
 | `betting picks --no-research` | instead, to skip version C | same, with no Claude API cost |
+| `betting compare` | once a day, and before you bet | lists generous prices at your books, scores each book |
 | `betting snapshot` | every 30 minutes | records closing prices of games about to start |
 | `betting settle` | every morning | grades finished games |
 | `betting report` | any time | shows whether B and C beat A |
 
 A prediction is locked once made. Running `picks` again only adds new games.
-`snapshot` uses odds credits only when a predicted game starts within 45 minutes.
+`snapshot` uses odds credits only when a game you follow starts within 45 minutes.
 
 Example schedule for `crontab -e`, with your own path, on a computer set to Toronto time:
 
 ```
 0 10 * * *    cd /path/to/Betting-agents && .venv/bin/betting picks
 */30 * * * *  cd /path/to/Betting-agents && .venv/bin/betting snapshot
+0 17 * * *    cd /path/to/Betting-agents && .venv/bin/betting compare
 0 6 * * *     cd /path/to/Betting-agents && .venv/bin/betting settle
 ```
+
+Each price check costs 2 credits (one per region). This schedule uses about 4 a day
+plus 2 for each different game start time, so a busy month comes close to the free 500.
+
+## Comparing sportsbooks
+
+`betting compare` makes no prediction. It takes the fair price from sources that are
+hard to beat (Pinnacle, Kalshi, Polymarket, betting exchanges) and lists every price at
+your books that pays at least 3% more than fair. For each book it then tracks:
+
+- **cut**: the book's built-in margin. Lower is better.
+- **best price**: how often none of your other books pays more.
+- **value bets**: games where it was generous, one bet per game at most.
+- **vs closing price**: how those bets compare with the fair price just before the game.
+  Above zero, range included, is the first real sign of an edge.
+- **return**: what those bets earned at one unit each. Very noisy for the first few hundred.
+
+Check the price at the book itself before betting: a generous price is often old, a
+mistake, or gone within minutes. Books may also limit accounts that win this way.
 
 ## Reading the pick sheet
 

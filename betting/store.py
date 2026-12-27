@@ -72,10 +72,11 @@ class Store:
                     (result, result, event_id))
 
     def unsettled(self, agent: str, now: datetime) -> list[Event]:
-        """Started events with a prediction but no result yet."""
+        """Started events we hold a prediction or prices for, but no result yet."""
         return [_event(r) for r in self.db.execute(
             "SELECT * FROM events WHERE agent=? AND result IS NULL AND start<=? "
-            "AND id IN (SELECT event_id FROM predictions) ORDER BY start", (agent, _iso(now)))]
+            "AND (id IN (SELECT event_id FROM predictions) OR id IN (SELECT event_id FROM quotes)) "
+            "ORDER BY start", (agent, _iso(now)))]
 
     def events_between(self, agent: str, start: datetime, end: datetime) -> list[Event]:
         """Predicted events starting in the window."""
@@ -106,6 +107,21 @@ class Store:
             "SELECT * FROM quotes q WHERE event_id=?1 AND ts>?2 AND ts = "
             "(SELECT MAX(ts) FROM quotes WHERE event_id=?1 AND book=q.book AND ts>=?3 AND ts<=?4)",
             (event_id, picked, _iso(start - CLOSING_WINDOW), _iso(start)))]
+
+    def pregame_snapshots(self, agent: str) -> list[tuple[str, datetime, str | None, list[tuple[datetime, list[Quote]]]]]:
+        """Per event: id, start, result, and each (time, prices) taken before the start, oldest first."""
+        out: dict[str, tuple[str, datetime, str | None, dict[str, list[Quote]]]] = {}
+        for r in self.db.execute(
+                "SELECT q.*, e.start, e.result FROM quotes q JOIN events e ON e.id=q.event_id "
+                "WHERE e.agent=? AND q.ts<e.start ORDER BY e.start, e.id, q.ts", (agent,)):
+            shots = out.setdefault(r["event_id"], (
+                r["event_id"], datetime.fromisoformat(r["start"]), r["result"], {}))[3]
+            shots.setdefault(r["ts"], []).append(Quote(r["book"], r["outcome"], r["odds"]))
+        return [(i, start, result, [(datetime.fromisoformat(ts), q) for ts, q in shots.items()])
+                for i, start, result, shots in out.values()]
+
+    def has_quotes(self, event_id: str) -> bool:
+        return self.db.execute("SELECT 1 FROM quotes WHERE event_id=? LIMIT 1", (event_id,)).fetchone() is not None
 
     # predictions
     def add_prediction(self, event_id: str, variant: str, probs: Probs,

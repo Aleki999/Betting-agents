@@ -68,8 +68,8 @@ def run_picks(agent: MarketAgent, store: Store, researcher: Researcher | None, n
 
 
 def run_snapshot(agent: MarketAgent, store: Store, now: datetime, before: timedelta) -> list[str]:
-    """Record prices for predicted events about to start, to measure closing-line value."""
-    events = [e for e in agent.upcoming(now, now + before) if store.has_prediction(e.id)]
+    """Record prices for events we follow that are about to start, to measure closing-line value."""
+    events = [e for e in agent.upcoming(now, now + before) if store.has_prediction(e.id) or store.has_quotes(e.id)]
     if not events:
         return []
     quotes, warnings = agent.quotes(events)
