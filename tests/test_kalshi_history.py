@@ -65,10 +65,22 @@ def test_resuming_a_run_that_stopped_before_any_game_keeps_one_header(tmp_path, 
 def test_recent_games_are_fetched_by_day_and_old_ones_from_the_archive(tmp_path, monkeypatch):
     old = "KXNHLGAME-25DEC26MTLBOS"
     archived = {**market("BOS", old), "expected_expiration_time": "2025-12-27T06:00:00Z"}
-    monkeypatch.setattr(kh, "fetch_markets", lambda s: [archived, market("LA"), market("SJ", "KXNHLGAME-26DEC26VGKSJ")])
+    monkeypatch.setattr(kh, "fetch_markets", lambda s: [
+        archived, {**archived, "ticker": old + "-MTL"}, market("LA"), market("UTA"),
+        market("SJ", "KXNHLGAME-26DEC26VGKSJ"), market("VGK", "KXNHLGAME-26DEC26VGKSJ")])
     monkeypatch.setattr(kh, "archive_cutoff", lambda: datetime(2026, 11, 14, tzinfo=timezone.utc))
     calls = []
     monkeypatch.setattr(kh, "fetch_recent", lambda gs: calls.append(len(gs)) or {})
     monkeypatch.setattr(kh, "fetch_archived", lambda g: calls.append(g.ticker) or [])
     kh.download("KXNHLGAME", tmp_path / "k.csv")
     assert calls == [2, old + "-BOS"]
+
+
+def test_home_team_is_not_confused_when_codes_overlap():
+    e = "KXNHLGAME-26DEC26LAFLA"
+    [g] = kh.past_games([market("LA", e), market("FLA", e)])
+    assert (g.home, g.away) == ("FLA", "LA")
+
+
+def test_a_game_listed_twice_is_read_once():
+    assert len(kh.past_games([market("LA"), market("UTA"), market("LA"), market("UTA")])) == 1

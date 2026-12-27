@@ -3,6 +3,7 @@ import csv
 import time
 from dataclasses import dataclass
 from datetime import date, datetime, timedelta
+from itertools import permutations
 from pathlib import Path
 
 from .common import MAX_SPREAD
@@ -23,14 +24,18 @@ class PastGame:
 
 
 def past_games(markets: list[dict]) -> list[PastGame]:
+    events: dict[str, dict[str, dict]] = {}
+    for m in markets:  # KXNHLGAME-26DEC26UTALA-LA
+        _, code, team = m["ticker"].split("-")
+        events.setdefault(code, {})[team] = m
     out = []
-    for m in markets:
-        _, code, team = m["ticker"].split("-")  # KXNHLGAME-26DEC26UTALA-LA, away then home
-        teams = code[7:]
-        if teams.endswith(team) and len(teams) > len(team):
-            out.append(PastGame(m["ticker"], datetime.strptime(code[:7], "%y%b%d").date(), team,
-                                teams[:-len(team)],
-                                datetime.fromisoformat(m["expected_expiration_time"]) - GAME_LENGTH))
+    for code, sides in events.items():
+        # The code is date, away, home. Needs both teams: LAFLA also ends in LA.
+        for away, home in permutations(sides, 2):
+            if code[7:] == away + home:
+                m = sides[home]
+                out.append(PastGame(m["ticker"], datetime.strptime(code[:7], "%y%b%d").date(), home, away,
+                                    datetime.fromisoformat(m["expected_expiration_time"]) - GAME_LENGTH))
     return out
 
 
