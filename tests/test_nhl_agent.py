@@ -56,3 +56,15 @@ def score(state="OFF", sched="OK", gid=2026020615):
 def test_result(tmp_path, monkeypatch, payload, hours, expected):
     monkeypatch.setattr("betting.feeds.nhl.fetch_score", lambda day: payload)
     assert agent(tmp_path, {}).result(EV, START + timedelta(hours=hours)) == expected
+
+
+def test_backfill_keeps_finished_months_when_a_later_one_fails(tmp_path, monkeypatch):
+    def fetch(day):
+        if day.month == 12:
+            raise http.FeedError("api-web.nhle.com: HTTP 500")
+        return {"games": []} if day != date(2026, 11, 3) else score()
+    monkeypatch.setattr("betting.feeds.nhl.fetch_score", fetch)
+    a = agent(tmp_path, {})
+    with pytest.raises(http.FeedError):
+        a.backfill(date(2026, 11, 1), date(2026, 12, 5))
+    assert len(a.games()) == 1

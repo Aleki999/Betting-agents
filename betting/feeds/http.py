@@ -8,7 +8,7 @@ from urllib3.util.retry import Retry
 
 session = requests.Session()
 session.mount("https://", HTTPAdapter(max_retries=Retry(
-    total=3, backoff_factor=1, status_forcelist=(429, 500, 502, 503, 504), raise_on_status=False)))
+    total=6, backoff_factor=1, status_forcelist=(429, 500, 502, 503, 504), raise_on_status=False)))
 
 
 class FeedError(RuntimeError):

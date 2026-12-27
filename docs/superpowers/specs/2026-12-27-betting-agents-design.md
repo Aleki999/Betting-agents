@@ -31,6 +31,7 @@ taking, best price and book, BET or PASS, and suggested stake.
 - Closing-line value (CLV) uses the last snapshot taken after the pick and
   within 90 minutes of the start.
 - Research is graded on upcoming games only: the model may know past results.
+- A single price source is enough for version A. The sheet names the best price.
 - Checkpoint: a version passes with >= 300 graded games, >= 100 bets with CLV,
   log loss better than A (95% interval clear of zero; not applied to A itself),
   and mean CLV above zero (95% interval).

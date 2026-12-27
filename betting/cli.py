@@ -1,4 +1,4 @@
-"""Command line: betting backfill | backtest | picks | snapshot | settle | report"""
+"""Command line: betting backfill | market-history | backtest | picks | snapshot | settle | report"""
 import argparse
 import csv
 import os
@@ -7,6 +7,7 @@ from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
 from .agents.nhl import NHLAgent, team_code
+from .feeds import kalshi_history
 from .feeds.http import FeedError
 from .nhl_model import MIN_TRAIN, Backtest, backtest
 from .pipeline import run_picks, run_settle, run_snapshot
@@ -78,6 +79,8 @@ def main(argv: list[str] | None = None) -> None:
     sub = ap.add_subparsers(dest="cmd", required=True)
     p = sub.add_parser("backfill", help="download past NHL results")
     p.add_argument("--since", type=int, default=2022, help="first season's starting year")
+    p = sub.add_parser("market-history", help="download past pre-game Kalshi prices (slow, resumable)")
+    p.add_argument("--out", type=Path, default=Path("data/kalshi_nhl.csv"))
     p = sub.add_parser("backtest", help="test the stats model on past seasons")
     p.add_argument("--odds", type=Path, help="CSV: date,home,away,home_odds,away_odds")
     p = sub.add_parser("picks", help="predict upcoming games and write the pick sheet")
@@ -98,6 +101,8 @@ def main(argv: list[str] | None = None) -> None:
     try:
         if args.cmd == "backfill":
             print(f"Stored {agent.backfill(date(args.since, 10, 1), today)} games")
+        elif args.cmd == "market-history":
+            print(f"Added {kalshi_history.download('KXNHLGAME', args.out)} games to {args.out}")
         elif args.cmd == "backtest":
             print_backtest(backtest(agent.games(), load_closing(args.odds) if args.odds else None))
         elif args.cmd == "picks":

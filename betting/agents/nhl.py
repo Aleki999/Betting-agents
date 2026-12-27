@@ -72,19 +72,28 @@ class NHLAgent:
 
     # past games
     def backfill(self, first: date, last: date) -> int:
-        """Store every finished game from `first` to `last`. Safe to repeat."""
-        days = [first + timedelta(days=i) for i in range((last - first).days + 1)]
-        days = [d for d in days if d.month not in (7, 8, 9)]
-        with ThreadPoolExecutor(WORKERS) as pool:
-            games = [g for data in pool.map(nhl.fetch_score, days) for g in nhl.parse_results(data)]
-        with self.db:
-            self.db.executemany(
-                "INSERT OR REPLACE INTO nhl_games VALUES(?,?,?,?,?,?,?,?,?)",
-                [(g.id, g.season, g.date.isoformat(), RELOCATED.get(g.home, g.home),
-                  RELOCATED.get(g.away, g.away), g.home_goals, g.away_goals,
-                  g.home_shots, g.away_shots) for g in games])
+        """Store every finished game from `first` to `last`, a month at a time.
+
+        Safe to repeat. An interrupted run keeps the months already stored.
+        """
+        months: dict[tuple[int, int], list[date]] = {}
+        for i in range((last - first).days + 1):
+            d = first + timedelta(days=i)
+            if d.month not in (7, 8, 9):
+                months.setdefault((d.year, d.month), []).append(d)
+        stored = 0
         self._model = None
-        return len(games)
+        with ThreadPoolExecutor(WORKERS) as pool:
+            for days in months.values():
+                games = [g for data in pool.map(nhl.fetch_score, days) for g in nhl.parse_results(data)]
+                with self.db:
+                    self.db.executemany(
+                        "INSERT OR REPLACE INTO nhl_games VALUES(?,?,?,?,?,?,?,?,?)",
+                        [(g.id, g.season, g.date.isoformat(), RELOCATED.get(g.home, g.home),
+                          RELOCATED.get(g.away, g.away), g.home_goals, g.away_goals,
+                          g.home_shots, g.away_shots) for g in games])
+                stored += len(games)
+        return stored
 
     def refresh(self, today: date) -> None:
         """Add games finished since the last stored one."""
