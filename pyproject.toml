@@ -1,0 +1,22 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "betting-agents"
+version = "0.1.0"
+description = "Probability-based prediction agents with a paper-betting ledger"
+requires-python = ">=3.11"
+dependencies = ["numpy>=1.26", "requests>=2.31", "anthropic>=1.1", "pydantic>=2", "tzdata"]
+
+[project.optional-dependencies]
+dev = ["pytest>=8"]
+
+[project.scripts]
+betting = "betting.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["betting*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
