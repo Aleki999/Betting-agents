@@ -94,7 +94,7 @@ betting backtest --odds data/kalshi_nhl.csv
 
 Add `--lineups known` to test with the players who really dressed instead of a morning guess.
 
-Result on 2,077 games from October 2025 to December 2026: the market alone predicts
+Result on 2,077 games from April 2025 to December 2026: the market alone predicts
 better than the stats model, and mixing the two showed no measurable gain.
 
 You can pass any CSV with `date,home,away,home_odds,away_odds` in decimal odds.
