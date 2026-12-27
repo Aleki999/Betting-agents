@@ -1,0 +1,12 @@
+# Sportsbooks you can bet at. Every other source is used for comparison only.
+# Keys: https://the-odds-api.com/sports-odds-data/bookmaker-apis.html
+# These are the Canadian ones it lists. Delete those you have no account with or
+# that are not open in your province.
+books = [
+  "bet99_ca_on", "betano_ca_on", "betmgm_ca_on", "betrivers_ca_on", "miseojeu_ca_qc",
+  "playalberta", "playnow_ca", "pointsbetca", "proline_ca_on", "sportsinteraction_ca_on",
+]
+
+# The Odds API regions. Each costs one credit per call (the free plan has 500 a month).
+# "eu" adds Pinnacle.
+regions = ["ca", "eu"]

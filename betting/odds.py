@@ -6,7 +6,7 @@ from statistics import median
 
 from .models import Probs, Quote
 
-MIN_SOURCES = 2
+
 
 
 def normalise(p: Probs) -> Probs:
@@ -26,7 +26,7 @@ def consensus(quotes: Iterable[Quote]) -> Probs | None:
         books[q.book][q.outcome] = q.odds
     outcomes = set().union(*books.values()) if books else set()
     complete = [devig(b) for b in books.values() if len(outcomes) > 1 and set(b) == outcomes]
-    if len(complete) < MIN_SOURCES:
+    if not complete:
         return None
     return normalise({o: median(b[o] for b in complete) for o in outcomes})
 

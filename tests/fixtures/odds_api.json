@@ -1,0 +1,5 @@
+[{"id":"x1","sport_key":"icehockey_nhl","commence_time":"2026-12-28T00:00:00Z","home_team":"Montréal Canadiens","away_team":"Dallas Stars",
+"bookmakers":[
+ {"key":"betmgm_ca_on","markets":[{"key":"h2h","outcomes":[{"name":"Dallas Stars","price":1.87},{"name":"Montréal Canadiens","price":2.05}]}]},
+ {"key":"matchbook","markets":[{"key":"h2h_lay","outcomes":[{"name":"Dallas Stars","price":9.0},{"name":"Montréal Canadiens","price":9.0}]}]}]},
+{"id":"x2","sport_key":"icehockey_nhl","commence_time":"2026-12-28T22:00:00Z","home_team":"St Louis Blues","away_team":"New York Rangers","bookmakers":[]}]

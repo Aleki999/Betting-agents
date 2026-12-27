@@ -1,0 +1,213 @@
+{
+ "games": [
+  {
+   "id": 2026020590,
+   "season": 20262027,
+   "gameType": 2,
+   "gameDate": "2026-12-22",
+   "startTimeUTC": "2026-12-23T00:00:00Z",
+   "gameState": "OFF",
+   "gameScheduleState": "OK",
+   "homeTeam": {
+    "abbrev": "TBL",
+    "score": 1,
+    "sog": 30
+   },
+   "awayTeam": {
+    "abbrev": "STL",
+    "score": 2,
+    "sog": 32
+   }
+  },
+  {
+   "id": 2026020591,
+   "season": 20262027,
+   "gameType": 2,
+   "gameDate": "2026-12-22",
+   "startTimeUTC": "2026-12-23T00:00:00Z",
+   "gameState": "OFF",
+   "gameScheduleState": "OK",
+   "homeTeam": {
+    "abbrev": "NYI",
+    "score": 5,
+    "sog": 24
+   },
+   "awayTeam": {
+    "abbrev": "BOS",
+    "score": 2,
+    "sog": 19
+   }
+  },
+  {
+   "id": 2026020592,
+   "season": 20262027,
+   "gameType": 2,
+   "gameDate": "2026-12-22",
+   "startTimeUTC": "2026-12-23T00:00:00Z",
+   "gameState": "OFF",
+   "gameScheduleState": "OK",
+   "homeTeam": {
+    "abbrev": "NYR",
+    "score": 3,
+    "sog": 20
+   },
+   "awayTeam": {
+    "abbrev": "NJD",
+    "score": 2,
+    "sog": 26
+   }
+  },
+  {
+   "id": 2026020593,
+   "season": 20262027,
+   "gameType": 2,
+   "gameDate": "2026-12-22",
+   "startTimeUTC": "2026-12-23T00:00:00Z",
+   "gameState": "OFF",
+   "gameScheduleState": "OK",
+   "homeTeam": {
+    "abbrev": "PIT",
+    "score": 3,
+    "sog": 33
+   },
+   "awayTeam": {
+    "abbrev": "BUF",
+    "score": 4,
+    "sog": 21
+   }
+  },
+  {
+   "id": 2026020594,
+   "season": 20262027,
+   "gameType": 2,
+   "gameDate": "2026-12-22",
+   "startTimeUTC": "2026-12-23T00:00:00Z",
+   "gameState": "OFF",
+   "gameScheduleState": "OK",
+   "homeTeam": {
+    "abbrev": "CBJ",
+    "score": 4,
+    "sog": 28
+   },
+   "awayTeam": {
+    "abbrev": "MTL",
+    "score": 3,
+    "sog": 20
+   }
+  },
+  {
+   "id": 2026020595,
+   "season": 20262027,
+   "gameType": 2,
+   "gameDate": "2026-12-22",
+   "startTimeUTC": "2026-12-23T00:00:00Z",
+   "gameState": "OFF",
+   "gameScheduleState": "OK",
+   "homeTeam": {
+    "abbrev": "DET",
+    "score": 6,
+    "sog": 32
+   },
+   "awayTeam": {
+    "abbrev": "TOR",
+    "score": 3,
+    "sog": 24
+   }
+  },
+  {
+   "id": 2026020596,
+   "season": 20262027,
+   "gameType": 2,
+   "gameDate": "2026-12-22",
+   "startTimeUTC": "2026-12-23T01:00:00Z",
+   "gameState": "OFF",
+   "gameScheduleState": "OK",
+   "homeTeam": {
+    "abbrev": "NSH",
+    "score": 2,
+    "sog": 31
+   },
+   "awayTeam": {
+    "abbrev": "WPG",
+    "score": 3,
+    "sog": 39
+   }
+  },
+  {
+   "id": 2026020597,
+   "season": 20262027,
+   "gameType": 2,
+   "gameDate": "2026-12-22",
+   "startTimeUTC": "2026-12-23T01:00:00Z",
+   "gameState": "OFF",
+   "gameScheduleState": "OK",
+   "homeTeam": {
+    "abbrev": "DAL",
+    "score": 5,
+    "sog": 36
+   },
+   "awayTeam": {
+    "abbrev": "CGY",
+    "score": 2,
+    "sog": 25
+   }
+  },
+  {
+   "id": 2026020598,
+   "season": 20262027,
+   "gameType": 2,
+   "gameDate": "2026-12-22",
+   "startTimeUTC": "2026-12-23T01:00:00Z",
+   "gameState": "OFF",
+   "gameScheduleState": "OK",
+   "homeTeam": {
+    "abbrev": "MIN",
+    "score": 3,
+    "sog": 31
+   },
+   "awayTeam": {
+    "abbrev": "LAK",
+    "score": 9,
+    "sog": 25
+   }
+  },
+  {
+   "id": 2026020600,
+   "season": 20262027,
+   "gameType": 2,
+   "gameDate": "2026-12-22",
+   "startTimeUTC": "2026-12-23T02:30:00Z",
+   "gameState": "OFF",
+   "gameScheduleState": "OK",
+   "homeTeam": {
+    "abbrev": "ANA",
+    "score": 3,
+    "sog": 30
+   },
+   "awayTeam": {
+    "abbrev": "VGK",
+    "score": 1,
+    "sog": 24
+   }
+  },
+  {
+   "id": 2026020599,
+   "season": 20262027,
+   "gameType": 2,
+   "gameDate": "2026-12-22",
+   "startTimeUTC": "2026-12-23T02:40:00Z",
+   "gameState": "OFF",
+   "gameScheduleState": "OK",
+   "homeTeam": {
+    "abbrev": "SEA",
+    "score": 2,
+    "sog": 27
+   },
+   "awayTeam": {
+    "abbrev": "SJS",
+    "score": 5,
+    "sog": 22
+   }
+  }
+ ]
+}

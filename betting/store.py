@@ -52,11 +52,12 @@ class Store:
 
     # events
     def add_event(self, e: Event) -> None:
-        """Insert, or update the start time of a rescheduled event."""
+        """Insert, or update the start time if it moved within the same day."""
         with self.db:
             self.db.execute(
                 "INSERT INTO events(id,agent,start,home,away) VALUES(?,?,?,?,?) "
-                "ON CONFLICT(id) DO UPDATE SET start=excluded.start",
+                "ON CONFLICT(id) DO UPDATE SET start=excluded.start "
+                "WHERE ABS(julianday(excluded.start)-julianday(events.start)) < 0.5",
                 (e.id, e.agent, _iso(e.start), e.home, e.away))
 
     def settle(self, event_id: str, result: str) -> None:
@@ -76,7 +77,19 @@ class Store:
             "SELECT * FROM events WHERE agent=? AND result IS NULL AND start<=? "
             "AND id IN (SELECT event_id FROM predictions) ORDER BY start", (agent, _iso(now)))]
 
+    def events_between(self, agent: str, start: datetime, end: datetime) -> list[Event]:
+        """Predicted events starting in the window."""
+        return [_event(r) for r in self.db.execute(
+            "SELECT * FROM events WHERE agent=? AND start>=? AND start<=? "
+            "AND id IN (SELECT event_id FROM predictions) ORDER BY start, id",
+            (agent, _iso(start), _iso(end)))]
+
     # quotes
+    def quotes_at(self, event_id: str, ts: str) -> list[Quote]:
+        """The exact prices a prediction was made from."""
+        return [Quote(r["book"], r["outcome"], r["odds"]) for r in self.db.execute(
+            "SELECT * FROM quotes WHERE event_id=? AND ts=?", (event_id, ts))]
+
     def add_quotes(self, event_id: str, quotes: list[Quote], now: datetime) -> None:
         with self.db:
             self.db.executemany(
@@ -109,7 +122,20 @@ class Store:
         return self.db.execute("SELECT 1 FROM predictions WHERE event_id=? LIMIT 1",
                                (event_id,)).fetchone() is not None
 
+    def predictions(self, event_id: str) -> dict[str, tuple[Probs, str, str]]:
+        """Probabilities, time and note per version."""
+        out: dict[str, tuple[Probs, str, str]] = {}
+        for r in self.db.execute("SELECT * FROM predictions WHERE event_id=? ORDER BY variant",
+                                 (event_id,)):
+            out.setdefault(r["variant"], ({}, r["ts"], r["note"]))[0][r["outcome"]] = r["p"]
+        return out
+
     # bets
+    def bet(self, event_id: str, variant: str) -> Bet | None:
+        r = self.db.execute("SELECT * FROM bets WHERE event_id=? AND variant=?",
+                            (event_id, variant)).fetchone()
+        return r and Bet(r["event_id"], r["outcome"], r["book"], r["odds"], r["stake"], r["p"])
+
     def add_bet(self, bet: Bet, variant: str, now: datetime) -> None:
         with self.db:
             self.db.execute(

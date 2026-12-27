@@ -88,3 +88,13 @@ def test_unsettled_lists_started_events_only(store):
     assert [e.id for e in store.unsettled("nhl", START + timedelta(hours=3))] == ["nhl:1"]
     store.settle("nhl:1", "home")
     assert store.unsettled("nhl", START + timedelta(hours=3)) == []
+
+
+def test_postponed_game_keeps_its_original_start(store):
+    from dataclasses import replace
+    store.add_event(replace(EV, start=START + timedelta(hours=1)))
+    assert store.closing_quotes("nhl:1") == []
+    assert store.staked_on("nhl", "A", START) == 0
+    store.add_event(replace(EV, start=START + timedelta(days=20)))
+    predict(store)
+    assert store.unsettled("nhl", START + timedelta(hours=2))[0].start == START + timedelta(hours=1)

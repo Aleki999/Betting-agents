@@ -1,0 +1,210 @@
+{
+ "gameWeek": [
+  {
+   "date": "2026-12-27",
+   "games": [
+    {
+     "id": 2026020612,
+     "season": 20262027,
+     "gameType": 2,
+     "startTimeUTC": "2026-12-27T20:00:00Z",
+     "gameState": "FUT",
+     "gameScheduleState": "OK",
+     "homeTeam": {
+      "abbrev": "CHI"
+     },
+     "awayTeam": {
+      "abbrev": "PHI"
+     }
+    },
+    {
+     "id": 2026020614,
+     "season": 20262027,
+     "gameType": 2,
+     "startTimeUTC": "2026-12-27T22:00:00Z",
+     "gameState": "FUT",
+     "gameScheduleState": "OK",
+     "homeTeam": {
+      "abbrev": "STL"
+     },
+     "awayTeam": {
+      "abbrev": "NYR"
+     }
+    },
+    {
+     "id": 2026020613,
+     "season": 20262027,
+     "gameType": 2,
+     "startTimeUTC": "2026-12-27T23:00:00Z",
+     "gameState": "FUT",
+     "gameScheduleState": "OK",
+     "homeTeam": {
+      "abbrev": "CBJ"
+     },
+     "awayTeam": {
+      "abbrev": "EDM"
+     }
+    },
+    {
+     "id": 2026020615,
+     "season": 20262027,
+     "gameType": 2,
+     "startTimeUTC": "2026-12-28T00:00:00Z",
+     "gameState": "FUT",
+     "gameScheduleState": "OK",
+     "homeTeam": {
+      "abbrev": "MTL"
+     },
+     "awayTeam": {
+      "abbrev": "DAL"
+     }
+    },
+    {
+     "id": 2026020616,
+     "season": 20262027,
+     "gameType": 2,
+     "startTimeUTC": "2026-12-28T00:00:00Z",
+     "gameState": "FUT",
+     "gameScheduleState": "OK",
+     "homeTeam": {
+      "abbrev": "NJD"
+     },
+     "awayTeam": {
+      "abbrev": "BOS"
+     }
+    },
+    {
+     "id": 2026020617,
+     "season": 20262027,
+     "gameType": 2,
+     "startTimeUTC": "2026-12-28T00:00:00Z",
+     "gameState": "FUT",
+     "gameScheduleState": "OK",
+     "homeTeam": {
+      "abbrev": "NYI"
+     },
+     "awayTeam": {
+      "abbrev": "OTT"
+     }
+    },
+    {
+     "id": 2026020618,
+     "season": 20262027,
+     "gameType": 2,
+     "startTimeUTC": "2026-12-28T01:00:00Z",
+     "gameState": "FUT",
+     "gameScheduleState": "OK",
+     "homeTeam": {
+      "abbrev": "ANA"
+     },
+     "awayTeam": {
+      "abbrev": "COL"
+     }
+    }
+   ]
+  },
+  {
+   "date": "2026-12-28",
+   "games": [
+    {
+     "id": 2026020619,
+     "season": 20262027,
+     "gameType": 2,
+     "startTimeUTC": "2026-12-28T19:00:00Z",
+     "gameState": "FUT",
+     "gameScheduleState": "OK",
+     "homeTeam": {
+      "abbrev": "MIN"
+     },
+     "awayTeam": {
+      "abbrev": "VGK"
+     }
+    },
+    {
+     "id": 2026020620,
+     "season": 20262027,
+     "gameType": 2,
+     "startTimeUTC": "2026-12-29T00:00:00Z",
+     "gameState": "FUT",
+     "gameScheduleState": "OK",
+     "homeTeam": {
+      "abbrev": "BUF"
+     },
+     "awayTeam": {
+      "abbrev": "DET"
+     }
+    },
+    {
+     "id": 2026020621,
+     "season": 20262027,
+     "gameType": 2,
+     "startTimeUTC": "2026-12-29T00:00:00Z",
+     "gameState": "FUT",
+     "gameScheduleState": "OK",
+     "homeTeam": {
+      "abbrev": "FLA"
+     },
+     "awayTeam": {
+      "abbrev": "NSH"
+     }
+    },
+    {
+     "id": 2026020622,
+     "season": 20262027,
+     "gameType": 2,
+     "startTimeUTC": "2026-12-29T00:00:00Z",
+     "gameState": "FUT",
+     "gameScheduleState": "OK",
+     "homeTeam": {
+      "abbrev": "WSH"
+     },
+     "awayTeam": {
+      "abbrev": "EDM"
+     }
+    },
+    {
+     "id": 2026020623,
+     "season": 20262027,
+     "gameType": 2,
+     "startTimeUTC": "2026-12-29T00:00:00Z",
+     "gameState": "FUT",
+     "gameScheduleState": "OK",
+     "homeTeam": {
+      "abbrev": "CAR"
+     },
+     "awayTeam": {
+      "abbrev": "TBL"
+     }
+    },
+    {
+     "id": 2026020624,
+     "season": 20262027,
+     "gameType": 2,
+     "startTimeUTC": "2026-12-29T00:00:00Z",
+     "gameState": "FUT",
+     "gameScheduleState": "OK",
+     "homeTeam": {
+      "abbrev": "WPG"
+     },
+     "awayTeam": {
+      "abbrev": "SJS"
+     }
+    },
+    {
+     "id": 2026020625,
+     "season": 20262027,
+     "gameType": 2,
+     "startTimeUTC": "2026-12-29T02:30:00Z",
+     "gameState": "FUT",
+     "gameScheduleState": "OK",
+     "homeTeam": {
+      "abbrev": "VAN"
+     },
+     "awayTeam": {
+      "abbrev": "LAK"
+     }
+    }
+   ]
+  }
+ ]
+}

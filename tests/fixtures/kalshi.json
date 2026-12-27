@@ -1,0 +1,117 @@
+{
+ "markets": [
+  {
+   "ticker": "KXNHLGAME-26DEC27COLANA-COL",
+   "event_ticker": "KXNHLGAME-26DEC27COLANA",
+   "yes_bid_dollars": "0.6200",
+   "yes_ask_dollars": "0.6300",
+   "yes_sub_title": "Colorado",
+   "status": "active"
+  },
+  {
+   "ticker": "KXNHLGAME-26DEC27COLANA-ANA",
+   "event_ticker": "KXNHLGAME-26DEC27COLANA",
+   "yes_bid_dollars": "0.3700",
+   "yes_ask_dollars": "0.3900",
+   "yes_sub_title": "Anaheim",
+   "status": "active"
+  },
+  {
+   "ticker": "KXNHLGAME-26DEC27DALMTL-MTL",
+   "event_ticker": "KXNHLGAME-26DEC27DALMTL",
+   "yes_bid_dollars": "0.4700",
+   "yes_ask_dollars": "0.4800",
+   "yes_sub_title": "Montreal",
+   "status": "active"
+  },
+  {
+   "ticker": "KXNHLGAME-26DEC27DALMTL-DAL",
+   "event_ticker": "KXNHLGAME-26DEC27DALMTL",
+   "yes_bid_dollars": "0.5200",
+   "yes_ask_dollars": "0.5300",
+   "yes_sub_title": "Dallas",
+   "status": "active"
+  },
+  {
+   "ticker": "KXNHLGAME-26DEC27BOSNJ-NJ",
+   "event_ticker": "KXNHLGAME-26DEC27BOSNJ",
+   "yes_bid_dollars": "0.6500",
+   "yes_ask_dollars": "0.6600",
+   "yes_sub_title": "New Jersey",
+   "status": "active"
+  },
+  {
+   "ticker": "KXNHLGAME-26DEC27BOSNJ-BOS",
+   "event_ticker": "KXNHLGAME-26DEC27BOSNJ",
+   "yes_bid_dollars": "0.3400",
+   "yes_ask_dollars": "0.3600",
+   "yes_sub_title": "Boston",
+   "status": "active"
+  },
+  {
+   "ticker": "KXNHLGAME-26DEC27OTTNYI-OTT",
+   "event_ticker": "KXNHLGAME-26DEC27OTTNYI",
+   "yes_bid_dollars": "0.6400",
+   "yes_ask_dollars": "0.6500",
+   "yes_sub_title": "Ottawa",
+   "status": "active"
+  },
+  {
+   "ticker": "KXNHLGAME-26DEC27OTTNYI-NYI",
+   "event_ticker": "KXNHLGAME-26DEC27OTTNYI",
+   "yes_bid_dollars": "0.3500",
+   "yes_ask_dollars": "0.3600",
+   "yes_sub_title": "New York I",
+   "status": "active"
+  },
+  {
+   "ticker": "KXNHLGAME-26DEC27NYRSTL-STL",
+   "event_ticker": "KXNHLGAME-26DEC27NYRSTL",
+   "yes_bid_dollars": "0.5500",
+   "yes_ask_dollars": "0.5600",
+   "yes_sub_title": "St. Louis",
+   "status": "active"
+  },
+  {
+   "ticker": "KXNHLGAME-26DEC27NYRSTL-NYR",
+   "event_ticker": "KXNHLGAME-26DEC27NYRSTL",
+   "yes_bid_dollars": "0.4500",
+   "yes_ask_dollars": "0.4600",
+   "yes_sub_title": "New York R",
+   "status": "active"
+  },
+  {
+   "ticker": "KXNHLGAME-26DEC27EDMCBJ-EDM",
+   "event_ticker": "KXNHLGAME-26DEC27EDMCBJ",
+   "yes_bid_dollars": "0.6200",
+   "yes_ask_dollars": "0.6300",
+   "yes_sub_title": "Edmonton",
+   "status": "active"
+  },
+  {
+   "ticker": "KXNHLGAME-26DEC27EDMCBJ-CBJ",
+   "event_ticker": "KXNHLGAME-26DEC27EDMCBJ",
+   "yes_bid_dollars": "0.3700",
+   "yes_ask_dollars": "0.3800",
+   "yes_sub_title": "Columbus",
+   "status": "active"
+  },
+  {
+   "ticker": "KXNHLGAME-26DEC27PHICHI-PHI",
+   "event_ticker": "KXNHLGAME-26DEC27PHICHI",
+   "yes_bid_dollars": "0.5800",
+   "yes_ask_dollars": "0.5900",
+   "yes_sub_title": "Philadelphia",
+   "status": "active"
+  },
+  {
+   "ticker": "KXNHLGAME-26DEC27PHICHI-CHI",
+   "event_ticker": "KXNHLGAME-26DEC27PHICHI",
+   "yes_bid_dollars": "0.4200",
+   "yes_ask_dollars": "0.4300",
+   "yes_sub_title": "Chicago",
+   "status": "active"
+  }
+ ],
+ "cursor": ""
+}

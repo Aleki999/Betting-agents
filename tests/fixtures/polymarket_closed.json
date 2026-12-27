@@ -1,0 +1,42 @@
+[
+ {
+  "slug": "nhl-cbj-wsh-2026-12-26",
+  "eventDate": "2026-12-26",
+  "startTime": "2026-12-27T01:00:00Z",
+  "closed": true,
+  "ended": true,
+  "markets": [
+   {
+    "question": "Columbus Blue Jackets vs. Washington Capitals",
+    "outcomes": "[\"Columbus Blue Jackets\", \"Washington Capitals\"]",
+    "bestAsk": 0.001,
+    "sportsMarketType": "moneyline",
+    "feesEnabled": true,
+    "feeSchedule": {
+     "exponent": 1,
+     "rate": 0.05,
+     "takerOnly": true,
+     "rebateRate": 0.15
+    },
+    "acceptingOrders": false,
+    "closed": true
+   },
+   {
+    "question": "Columbus Blue Jackets vs. Washington Capitals: O/U 4.5",
+    "outcomes": "[\"Over\", \"Under\"]",
+    "bestBid": 0.999,
+    "bestAsk": 1,
+    "sportsMarketType": "totals",
+    "feesEnabled": true,
+    "feeSchedule": {
+     "exponent": 1,
+     "rate": 0.05,
+     "takerOnly": true,
+     "rebateRate": 0.15
+    },
+    "acceptingOrders": false,
+    "closed": true
+   }
+  ]
+ }
+]

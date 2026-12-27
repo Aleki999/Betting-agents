@@ -23,9 +23,10 @@ def test_consensus_is_not_dragged_by_one_outlier():
     assert consensus(quotes)["home"] == pytest.approx(0.5)
 
 
-def test_consensus_needs_two_complete_sources():
-    assert consensus(q("a", 2.0, 2.0)) is None
-    assert consensus(q("a", 2.0, 2.0) + [Quote("b", "home", 2.0)]) is None
+def test_consensus_ignores_sources_missing_an_outcome():
+    assert consensus([]) is None
+    assert consensus([Quote("b", "home", 2.0)]) is None
+    assert consensus(q("a", 2.0, 2.0) + [Quote("b", "home", 9.0)])["home"] == pytest.approx(0.5)
 
 
 def test_pool_weights_and_normalises():
