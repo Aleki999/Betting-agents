@@ -12,7 +12,7 @@ every game, and you can bet by hand if you choose.
 | Version | Uses |
 |---|---|
 | A | Market odds only |
-| B | A plus a stats model (rating, recent goals and shots, back-to-backs) |
+| B | A plus a stats model (team rating, recent goals and shots, back-to-backs, starting goalies, skaters) |
 | C | B plus AI web research (starting goalies, injuries, news) |
 
 B minus A shows what data is worth. C minus B shows what AI research is worth.
@@ -33,7 +33,7 @@ python3 -m venv .venv && . .venv/bin/activate && pip install -e '.[dev]'
 
 Edit `config.toml` so it lists only books you have an account with.
 
-Then load past games once (takes several minutes):
+Then load past games once (can take 30 minutes or more, safe to stop and repeat):
 
 ```bash
 betting backfill
@@ -64,6 +64,8 @@ Example schedule for `crontab -e`, with your own path, on a computer set to Toro
 
 - **57.6%, bet at 1.79+**: the version gives this team a 57.6% chance, and 1.79 is
   the lowest price that still leaves a 3% expected profit. If your book pays less, skip it.
+- **Model assumes: expected starters**: goalies guessed from recent starts, right about
+  two times in three. If the confirmed starter differs, skip the game.
 - **PASS** is the normal answer. Most prices are fair.
 - `*` marks a price shown for comparison that you cannot bet, such as Kalshi.
 
@@ -89,6 +91,11 @@ downloads pre-game Kalshi prices of past games (slow, can be stopped and resumed
 ```bash
 betting backtest --odds data/kalshi_nhl.csv
 ```
+
+Add `--lineups known` to test with the players who really dressed instead of a morning guess.
+
+Result on 2,077 games from October 2025 to December 2026: the market alone predicts
+better than the stats model, and mixing the two showed no measurable gain.
 
 You can pass any CSV with `date,home,away,home_odds,away_odds` in decimal odds.
 Version C is never backtested: the AI may already know old results.
