@@ -23,11 +23,11 @@
 - Postponed game: bet voided, stake returned.
 
 ## Tasks
-- [ ] 1. `betting/odds.py`: `devig(odds)`, `consensus(quotes)`, `pool(a, b, weight_a)`, `clamp_shift(base, new, cap)`, `ev(p, odds)`, `kelly(p, odds)`. Tests in `tests/test_odds.py`.
-- [ ] 2. `betting/strategy.py`: `decide(candidates, bankroll, already_staked) -> list[Bet]`. Tests: threshold, caps, reference books.
-- [ ] 3. `betting/store.py`: `Store(path)`; predictions immutable by trigger; settle, void, closing quotes.
-- [ ] 4. `betting/scoring.py`: `scoreboard(store, agent)`: log loss, paired differences, ROI, CLV, checkpoint verdict.
-- [ ] 5. `betting/nhl_model.py` and `backtest`: features use earlier games only; walk-forward by season.
-- [ ] 6. `betting/research.py`: Claude with web search, structured forecast, capped shift, failures return None.
-- [ ] 7. `betting/feeds/`: NHL, Kalshi, Polymarket, The Odds API; parsers tested on captured responses.
-- [ ] 8. `betting/agents/nhl.py`, `betting/pipeline.py`, `betting/cli.py`, README: `backfill`, `backtest`, `picks`, `snapshot`, `settle`, `report`.
+- [x] 1. `betting/odds.py`: `devig(odds)`, `consensus(quotes)`, `pool(a, b, weight_a)`, `clamp_shift(base, new, cap)`, `ev(p, odds)`, `kelly(p, odds)`. Tests in `tests/test_odds.py`.
+- [x] 2. `betting/strategy.py`: `decide(candidates, bankroll, already_staked) -> list[Bet]`. Tests: threshold, caps, reference books.
+- [x] 3. `betting/store.py`: `Store(path)`; predictions immutable by trigger; settle, void, closing quotes.
+- [x] 4. `betting/scoring.py`: `scoreboard(store, agent)`: log loss, paired differences, ROI, CLV, checkpoint verdict.
+- [x] 5. `betting/nhl_model.py` and `backtest`: features use earlier games only; walk-forward by season.
+- [x] 6. `betting/research.py`: Claude with web search, structured forecast, capped shift, failures return None.
+- [x] 7. `betting/feeds/`: NHL, Kalshi, Polymarket, The Odds API; parsers tested on captured responses.
+- [x] 8. `betting/agents/nhl.py`, `betting/pipeline.py`, `betting/cli.py`, README: `backfill`, `backtest`, `picks`, `snapshot`, `settle`, `report`.
