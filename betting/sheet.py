@@ -7,8 +7,7 @@ from .odds import min_odds
 from .store import LOCAL, Store
 from .strategy import MIN_EV, best_quote, usable_quotes
 
-HEAD = ("| Version | {home} | {away} | Best value seen | Verdict |\n"
-        "|---|---|---|---|---|")
+ORDER = ("home", "draw", "away")
 
 
 def render(store: Store, agent: str, start: datetime, end: datetime, bettable: Collection[str]) -> str:
@@ -19,11 +18,14 @@ def render(store: Store, agent: str, start: datetime, end: datetime, bettable: C
            "Odds are decimal. Stakes are paper money from a 1000 bankroll.", ""]
     unavailable = False
     for e in events:
-        out += [f"## {e.away} at {e.home}, {e.start.astimezone(LOCAL):%-I:%M %p} Toronto time", "",
-                HEAD.format(home=e.home, away=e.away)]
-        names = {"home": e.home, "away": e.away}
+        out += [f"## {e.away} at {e.home}, {e.start.astimezone(LOCAL):%-I:%M %p} Toronto time", ""]
+        predictions = store.predictions(e.id)
+        first = next(iter(predictions.values()))[0]
+        shown = [o for o in ORDER if o in first]
+        out += ["| " + " | ".join(["Version", *map(e.side, shown), "Best value seen", "Verdict"]) + " |",
+                "|" + "---|" * (len(shown) + 3)]
         notes = []
-        for variant, (probs, ts, text) in store.predictions(e.id).items():
+        for variant, (probs, ts, text) in predictions.items():
             if text:
                 notes.append(f"{'Research' if variant == 'C' else 'Model assumes'}: {text}")
             quotes: list[Quote] = store.quotes_at(e.id, ts)
@@ -32,8 +34,8 @@ def render(store: Store, agent: str, start: datetime, end: datetime, bettable: C
             star = "" if best.book in bettable else "*"
             unavailable |= bool(star)
             sides = " | ".join(f"{probs[o]:.1%}, bet at {min_odds(probs[o], MIN_EV):.2f}+"
-                               for o in ("home", "away"))
-            out.append(f"| {variant} | {sides} | {names[best.outcome]} {best.odds:.2f} {best.book}{star} "
+                               for o in shown)
+            out.append(f"| {variant} | {sides} | {e.side(best.outcome)} {best.odds:.2f} {best.book}{star} "
                        f"| {f'**BET** {bet.stake:.2f}' if bet else 'PASS'} |")
         out += [""] + [line for n in notes for line in (n, "")]
     if not events:

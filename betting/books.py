@@ -39,7 +39,7 @@ class BookScore:
 
     @property
     def best_price_share(self) -> float:
-        """How often no other book of yours pays more, over both sides."""
+        """How often no other book of yours pays more, over every outcome."""
         return sum(self._best) / len(self._best)
 
 
@@ -59,9 +59,9 @@ def value_now(events: list[Event], quotes: dict[str, list[Quote]], bettable: Col
     for e in events:
         for q in quotes[e.id]:
             p = fair(quotes[e.id], q.book) if q.book in bettable else None
-            if p and ev(p[q.outcome], q.odds) >= MIN_EV:
-                found.append(Value(e, q.book, e.home if q.outcome == "home" else e.away,
-                                   q.odds, ev(p[q.outcome], q.odds)))
+            if p and q.outcome in p and ev(p[q.outcome], q.odds) >= MIN_EV:
+                found.append(Value(e, q.book, e.side(q.outcome), q.odds,
+                                   ev(p[q.outcome], q.odds)))
     return sorted(found, key=lambda v: -v.value)
 
 
@@ -73,17 +73,17 @@ def book_table(store: Store, agent: str, bettable: Collection[str]) -> dict[str,
         closed, close = snapshots[-1]
         priced, bet = set(), set()
         for ts, quotes in snapshots:
-            books = {b: o for b, o in _by_book(quotes).items() if b in bettable and len(o) == 2}
+            books = {b: o for b, o in _by_book(quotes).items() if b in bettable}
             for book, odds in books.items():
                 p = fair(quotes, book)
-                if p is None:
+                if p is None or set(p) != set(odds):
                     continue
                 s = out[book]
                 if book not in priced:
                     priced.add(book)
                     s.games += 1
                     s._cuts.append(sum(1 / o for o in odds.values()) - 1)
-                    s._best += [o >= max(b[side] for b in books.values()) for side, o in odds.items()]
+                    s._best += [o >= max(b.get(side, 0) for b in books.values()) for side, o in odds.items()]
                 side = max(odds, key=lambda k: ev(p[k], odds[k]))
                 if book in bet or ev(p[side], odds[side]) < MIN_EV:
                     continue

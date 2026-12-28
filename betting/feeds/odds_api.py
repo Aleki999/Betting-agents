@@ -2,7 +2,7 @@
 from datetime import datetime
 
 from ..store import LOCAL
-from .common import Listing
+from .common import DRAW, Listing
 from .http import get_json
 
 URL = "https://api.the-odds-api.com/v4/sports/{sport}/odds"
@@ -10,7 +10,7 @@ URL = "https://api.the-odds-api.com/v4/sports/{sport}/odds"
 
 def parse(events: list[dict]) -> list[Listing]:
     return [Listing(b["key"], datetime.fromisoformat(e["commence_time"]).astimezone(LOCAL).date(),
-                    {o["name"]: float(o["price"]) for o in m["outcomes"]})
+                    {DRAW if o["name"] == "Draw" else o["name"]: float(o["price"]) for o in m["outcomes"]})
             for e in events for b in e["bookmakers"] for m in b["markets"] if m["key"] == "h2h"]
 
 

@@ -13,6 +13,10 @@ class Event:
     home: str
     away: str
 
+    def side(self, outcome: str) -> str:
+        """Readable name of an outcome."""
+        return {"home": self.home, "away": self.away}.get(outcome, outcome.capitalize())
+
 
 @dataclass(frozen=True)
 class Quote:

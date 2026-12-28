@@ -1,0 +1,56 @@
+[
+ {
+  "title": "Tottenham Hotspur FC vs. Brighton & Hove Albion FC",
+  "eventDate": "2026-12-29",
+  "markets": [
+   {
+    "question": "Will Tottenham Hotspur FC win on 2026-12-29?",
+    "outcomes": "[\"Yes\", \"No\"]",
+    "groupItemTitle": "Tottenham Hotspur FC",
+    "bestBid": 0.32,
+    "bestAsk": 0.33,
+    "feesEnabled": true,
+    "feeSchedule": {
+     "exponent": 1,
+     "rate": 0.05,
+     "takerOnly": true,
+     "rebateRate": 0.15
+    },
+    "sportsMarketType": "moneyline",
+    "acceptingOrders": true
+   },
+   {
+    "question": "Will Tottenham Hotspur FC vs. Brighton & Hove Albion FC end in a draw?",
+    "outcomes": "[\"Yes\", \"No\"]",
+    "groupItemTitle": "Draw (Tottenham Hotspur FC vs. Brighton & Hove Albion FC)",
+    "bestBid": 0.27,
+    "bestAsk": 0.28,
+    "feesEnabled": true,
+    "feeSchedule": {
+     "exponent": 1,
+     "rate": 0.05,
+     "takerOnly": true,
+     "rebateRate": 0.15
+    },
+    "sportsMarketType": "moneyline",
+    "acceptingOrders": true
+   },
+   {
+    "question": "Will Brighton & Hove Albion FC win on 2026-12-29?",
+    "outcomes": "[\"Yes\", \"No\"]",
+    "groupItemTitle": "Brighton & Hove Albion FC",
+    "bestBid": 0.39,
+    "bestAsk": 0.4,
+    "feesEnabled": true,
+    "feeSchedule": {
+     "exponent": 1,
+     "rate": 0.05,
+     "takerOnly": true,
+     "rebateRate": 0.15
+    },
+    "sportsMarketType": "moneyline",
+    "acceptingOrders": true
+   }
+  ]
+ }
+]

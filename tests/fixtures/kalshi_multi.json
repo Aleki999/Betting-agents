@@ -1,0 +1,58 @@
+[
+ {
+  "ticker": "KXEPLGAME-27JAN07MUNNEW-TIE",
+  "event_ticker": "KXEPLGAME-27JAN07MUNNEW",
+  "yes_sub_title": "Tie",
+  "yes_bid_dollars": "0.1900",
+  "yes_ask_dollars": "0.2600"
+ },
+ {
+  "ticker": "KXEPLGAME-27JAN07MUNNEW-NEW",
+  "event_ticker": "KXEPLGAME-27JAN07MUNNEW",
+  "yes_sub_title": "Newcastle",
+  "yes_bid_dollars": "0.2400",
+  "yes_ask_dollars": "0.3100"
+ },
+ {
+  "ticker": "KXEPLGAME-27JAN07MUNNEW-MUN",
+  "event_ticker": "KXEPLGAME-27JAN07MUNNEW",
+  "yes_sub_title": "Manchester United",
+  "yes_bid_dollars": "0.4900",
+  "yes_ask_dollars": "0.5400"
+ },
+ {
+  "ticker": "KXBUNDESLIGAGAME-27JAN10SVWUNI-UNI",
+  "event_ticker": "KXBUNDESLIGAGAME-27JAN10SVWUNI",
+  "yes_sub_title": "Union Berlin",
+  "yes_bid_dollars": "0.1800",
+  "yes_ask_dollars": "0.1900"
+ },
+ {
+  "ticker": "KXBUNDESLIGAGAME-27JAN10SVWUNI-TIE",
+  "event_ticker": "KXBUNDESLIGAGAME-27JAN10SVWUNI",
+  "yes_sub_title": "Tie",
+  "yes_bid_dollars": "0.1900",
+  "yes_ask_dollars": "0.2000"
+ },
+ {
+  "ticker": "KXBUNDESLIGAGAME-27JAN10SVWUNI-SVW",
+  "event_ticker": "KXBUNDESLIGAGAME-27JAN10SVWUNI",
+  "yes_sub_title": "Bremen",
+  "yes_bid_dollars": "0.6000",
+  "yes_ask_dollars": "0.6200"
+ },
+ {
+  "ticker": "KXNFLGAME-27JAN03DENNE-NE",
+  "event_ticker": "KXNFLGAME-27JAN03DENNE",
+  "yes_sub_title": "New England",
+  "yes_bid_dollars": "0.3800",
+  "yes_ask_dollars": "0.4000"
+ },
+ {
+  "ticker": "KXNFLGAME-27JAN03DENNE-DEN",
+  "event_ticker": "KXNFLGAME-27JAN03DENNE",
+  "yes_sub_title": "Denver",
+  "yes_bid_dollars": "0.6100",
+  "yes_ask_dollars": "0.6200"
+ }
+]
