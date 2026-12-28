@@ -1,3 +1,4 @@
+from collections import Counter
 from collections.abc import Callable, Iterable
 from dataclasses import dataclass
 from datetime import date
@@ -35,12 +36,15 @@ def gather(sources: Iterable[Callable[[], list[Listing]]]) -> tuple[list[Listing
 
 
 def attach(events: list[Event], listings: list[Listing],
-           canon: Callable[[str], str | None]) -> dict[str, list[Quote]]:
+           canon: Callable[[str], str | None], strict: bool = False) -> dict[str, list[Quote]]:
     """Match prices to events by day and teams.
 
     A team plays once a day, so one recognised name is enough, unless the other
-    name belongs to a different team we know.
+    name belongs to a different team we know. `strict` is for sports where teams
+    can play twice a day: both names must match, and a repeated pairing is skipped.
     """
+    pairs = Counter((e.start.astimezone(LOCAL).date(), frozenset((canon(e.home), canon(e.away))))
+                    for e in events)
     known = {canon(t) for e in events for t in (e.home, e.away)}
     by_day: dict[date, list[tuple[str, dict[str, float]]]] = {}
     for x in listings:
@@ -53,6 +57,9 @@ def attach(events: list[Event], listings: list[Listing],
         for book, odds in by_day.get(e.start.astimezone(LOCAL).date(), []):
             teams = [t for t in odds if t != DRAW]
             if len(teams) != 2 or not {home, away} & set(teams):
+                continue
+            day = e.start.astimezone(LOCAL).date()
+            if strict and ({home, away} != set(teams) or pairs[day, frozenset(teams)] > 1):
                 continue
             h, a = teams if teams[0] == home or teams[1] == away else teams[::-1]
             if (h != home and h in known) or (a != away and a in known):

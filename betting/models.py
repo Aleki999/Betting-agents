@@ -2,6 +2,8 @@
 from dataclasses import dataclass
 from datetime import datetime
 
+NEUTRAL = {"lol", "cs2"}  # no home side; "home" is just the team listed first
+
 Probs = dict[str, float]
 
 
@@ -12,6 +14,10 @@ class Event:
     start: datetime  # aware, UTC
     home: str
     away: str
+
+    @property
+    def title(self) -> str:
+        return f"{self.home} vs {self.away}" if self.agent in NEUTRAL else f"{self.away} at {self.home}"
 
     def side(self, outcome: str) -> str:
         """Readable name of an outcome."""

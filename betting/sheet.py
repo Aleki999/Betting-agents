@@ -19,7 +19,7 @@ def render(store: Store, agent: str, start: datetime, end: datetime, bettable: C
            "**B did not beat A on past seasons, so its bets are an experiment, not advice.**", ""]
     unavailable = False
     for e in events:
-        out += [f"## {e.away} at {e.home}, {e.start.astimezone(LOCAL):%-I:%M %p} Toronto time", ""]
+        out += [f"## {e.title}, {e.start.astimezone(LOCAL):%-I:%M %p} Toronto time", ""]
         predictions = store.predictions(e.id)
         first = next(iter(predictions.values()))[0]
         shown = [o for o in ORDER if o in first]

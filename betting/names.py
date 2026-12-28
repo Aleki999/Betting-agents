@@ -1,4 +1,4 @@
-"""One spelling per soccer club, whatever the source calls it."""
+"""One spelling per team, whatever the source calls it."""
 import re
 import unicodedata
 
@@ -56,9 +56,19 @@ _ALIASES = {
 }
 
 
-def club(name: str) -> str:
+def _plain(name: str) -> str:
     text = unicodedata.normalize("NFKD", name.replace("ß", "ss").replace("ø", "o"))
-    text = text.encode("ascii", "ignore").decode().lower().replace("'", "").replace(".", " ")
-    words = [w for w in re.split(r"[^a-z0-9]+", text) if w and w not in _NOISE]
+    return text.encode("ascii", "ignore").decode().lower().replace("'", "").replace(".", " ")
+
+
+def squad(name: str) -> str:
+    """Esports team."""
+    words = re.findall(r"[a-z0-9]+", _plain(name))
+    return " ".join(w for w in words if w not in ("team", "esports", "esport", "gaming")) or name.lower()
+
+
+def club(name: str) -> str:
+    """Soccer club."""
+    words = [w for w in re.split(r"[^a-z0-9]+", _plain(name)) if w and w not in _NOISE]
     short = " ".join(words) or name.lower()
     return _ALIASES.get(short, short)

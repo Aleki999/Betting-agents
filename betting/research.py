@@ -47,7 +47,7 @@ class Researcher:
 
     def forecast(self, event: Event, base: Probs, context: str) -> Forecast:
         """Raises ValueError when the answer is incomplete or unusable."""
-        prompt = (f"Event: {event.away} at {event.home} ({event.agent.upper()})\n"
+        prompt = (f"Event: {event.title} ({event.agent.upper()})\n"
                   f"Start: {event.start:%Y-%m-%d %H:%M} UTC\n"
                   f"Outcomes: {', '.join(base)}\n"
                   f"Starting forecast: {json.dumps({k: round(v, 4) for k, v in base.items()})}\n"

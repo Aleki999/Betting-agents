@@ -12,8 +12,9 @@ bet by hand if you choose.
 | NHL | winner | yes |
 | Soccer: Premier League, La Liga, Bundesliga, Serie A, Ligue 1 | home, draw, away after 90 minutes | yes |
 | NFL | no model yet | yes |
+| Esports: League of Legends (`lol`), Counter-Strike 2 (`cs2`) | match winner | no, The Odds API lists no esports |
 
-Every command covers all sports. Add `--sport nhl`, `--sport soccer` or `--sport nfl`
+Every command covers all sports. Add `--sport nhl`, `soccer`, `nfl`, `lol` or `cs2`
 right after `betting` for one.
 
 ## Three versions of every prediction
@@ -21,7 +22,7 @@ right after `betting` for one.
 | Version | Uses |
 |---|---|
 | A | Market odds only |
-| B | A plus a stats model. NHL: team rating, recent goals and shots, back-to-backs, starting goalies, skaters. Soccer: attack and defence ratings from goals and shots on target |
+| B | A plus a stats model. NHL: team rating, recent goals and shots, back-to-backs, starting goalies, skaters. Soccer: attack and defence ratings from goals and shots on target. Esports: a skill rating per team from maps won and lost |
 | C | B plus AI web research (starting goalies, injuries, news) |
 
 B minus A shows what data is worth. C minus B shows what AI research is worth.
@@ -66,7 +67,7 @@ betting backfill
 
 | Command | When | What it does |
 |---|---|---|
-| `betting picks` | once a day, before the first game | predicts NHL games in the next 14 hours and soccer in the next 24, writes one sheet per sport in `reports/` |
+| `betting picks` | once a day, before the first game | predicts NHL games in the next 14 hours and soccer and esports in the next 24, writes one sheet per sport in `reports/` |
 | `betting picks --no-research` | instead, to skip version C | same, with no Claude API cost |
 | `betting compare` | once a day, and before you bet | lists generous prices at your books, scores each book |
 | `betting snapshot` | every 30 minutes | records closing prices of games about to start |
@@ -75,6 +76,9 @@ betting backfill
 
 A prediction is locked once made. Running `picks` again only adds new games.
 `snapshot` uses only free prices (Kalshi and Polymarket), so it costs no credits.
+
+Version C is paid per match, and Counter-Strike can have 40 matches a day. Use `--sport` or
+`--no-research` to limit it.
 
 On a Mac, `setup_mac.sh` does this for you. Example schedule for `crontab -e` on Linux, with your own path, on a computer set to Toronto time:
 

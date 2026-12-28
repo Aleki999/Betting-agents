@@ -5,14 +5,14 @@ before the day being predicted are used.
 """
 import math
 from collections import defaultdict
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from datetime import date, timedelta
 
 import numpy as np
 
+from .evaluate import ModelTest, evaluate
 from .models import Probs
-from .odds import devig, pool
-from .scoring import Interval, interval
+from .odds import devig
 
 OUTCOMES = ("home", "draw", "away")
 HALF_LIFE = 365.0       # days until a match counts half
@@ -23,7 +23,6 @@ NEWCOMER = 0.15         # promoted clubs start this much worse in attack and in 
 MAX_GOALS = 10
 MIN_MATCHES = 150       # per league, before anything is predicted
 CALIBRATION_WEEKS = 80  # recent weeks used to calibrate live predictions
-WEIGHTS = (0.0, 0.25, 0.5, 0.7, 0.85, 1.0)
 MIN_CALIBRATION = 200
 
 _FACTORIAL = np.array([math.factorial(k) for k in range(MAX_GOALS + 1)], float)
@@ -190,47 +189,19 @@ def train(matches: list[Match], day: date) -> SoccerModel:
     return SoccerModel(ratings, calibrate([p for _, p in checked], [m.result for m, _ in checked]))
 
 
-@dataclass
-class SoccerBacktest:
-    games: int
-    base_log_loss: float
-    stats_log_loss: float
-    predictions: list[Probs]
-    market_games: int = 0
-    market_log_loss: float | None = None
-    pooled_log_loss: dict[float, float] = field(default_factory=dict)  # by market share
-    gain_vs_market: dict[float, Interval] = field(default_factory=dict)
-    tested: list[tuple[Match, Probs]] = field(default_factory=list)
-
-
-def _loss(pairs: list[tuple[Match, Probs]]) -> list[float]:
-    return [-math.log(p[m.result]) for m, p in pairs]
-
-
-def backtest(matches: list[Match]) -> SoccerBacktest:
+def backtest(matches: list[Match]) -> ModelTest:
     """Predict every season from the third on, calibrated on earlier seasons only."""
     raw = _walk(matches)
-    seasons = sorted({m.season for m, _ in raw})
-    tested: list[tuple[Match, Probs]] = []
-    base: list[float] = []
-    for s in seasons[1:]:
+    base, stats, market, results = [], [], [], []
+    for s in sorted({m.season for m, _ in raw})[1:]:
         before = [(m, p) for m, p in raw if m.season < s]
         fix = calibrate([p for _, p in before], [m.result for m, _ in before])
         seen = [m.result for m, _ in before]
         rate = {o: (seen.count(o) + 1) / (len(seen) + 3) for o in OUTCOMES}
-        now = [(m, fix.apply(p)) for m, p in raw if m.season == s]
-        tested += now
-        base += [-math.log(rate[m.result]) for m, _ in now]
-    if not tested:
-        raise ValueError("Not enough past matches to test on. Run: betting backfill")
-    out = SoccerBacktest(len(tested), float(np.mean(base)), float(np.mean(_loss(tested))),
-                         [p for _, p in tested], tested=tested)
-    priced = [(m, p, devig(dict(zip(OUTCOMES, m.close)))) for m, p in tested if m.close]
-    if len(priced) > 1:
-        market = _loss([(m, q) for m, _, q in priced])
-        out.market_games, out.market_log_loss = len(priced), float(np.mean(market))
-        for w in WEIGHTS:
-            pooled = _loss([(m, pool(q, p, w)) for m, p, q in priced])
-            out.pooled_log_loss[w] = float(np.mean(pooled))
-            out.gain_vs_market[w] = interval([a - b for a, b in zip(market, pooled)])
-    return out
+        for m, p in raw:
+            if m.season == s:
+                base.append(rate)
+                stats.append(fix.apply(p))
+                market.append(devig(dict(zip(OUTCOMES, m.close))) if m.close else None)
+                results.append(m.result)
+    return evaluate(base, stats, market, results)

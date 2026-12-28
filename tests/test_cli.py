@@ -100,3 +100,27 @@ def test_a_mistyped_league_is_reported(tmp_path):
     c.write_text('soccer_leagues = ["eplx"]\n')
     with pytest.raises(SystemExit, match="eplx"):
         main(["--db", str(tmp_path / "t.db"), "--config", str(c), "report"])
+
+
+def test_esports_backfill_starts_where_polymarket_does(tmp_path, monkeypatch, capsys):
+    from betting.agents.esports import EsportsAgent
+    calls = []
+    monkeypatch.setattr(EsportsAgent, "backfill", lambda self, first, last: calls.append((self.key, str(first))) or 7)
+    db = str(tmp_path / "t.db")
+    main(["--db", db, "--sport", "lol", "backfill"])
+    main(["--db", db, "--sport", "cs2", "backfill", "--since", "2026"])
+    assert calls == [("lol", "2025-09-01"), ("cs2", "2026-01-01")]
+    assert "LOL: stored 7 matches" in capsys.readouterr().out
+
+
+def test_esports_price_download_is_per_sport(tmp_path, monkeypatch, capsys):
+    from betting.agents.esports import EsportsAgent
+    monkeypatch.setattr(EsportsAgent, "backfill_prices", lambda self: 5)
+    main(["--db", str(tmp_path / "t.db"), "--sport", "cs2", "market-history"])
+    assert "CS2: added prices for 5 matches" in capsys.readouterr().out
+
+
+def test_compare_skips_esports(tmp_path, monkeypatch):
+    monkeypatch.setenv("ODDS_API_KEY", "x")
+    with pytest.raises(SystemExit, match="LOL"):
+        main(["--db", str(tmp_path / "t.db"), "--sport", "lol", "compare"])

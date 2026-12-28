@@ -7,10 +7,13 @@ from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
 from .agents.base import MarketAgent
+from .agents.esports import EsportsAgent
 from .agents.nfl import NFLAgent
 from .agents.nhl import NHLAgent, team_code
 from .agents.soccer import SoccerAgent
 from .books import book_table, value_now
+from .esports_model import backtest as esports_backtest
+from .evaluate import ModelTest
 from .feeds import kalshi_history
 from .feeds.http import FeedError
 from .nhl_model import Backtest, backtest
@@ -18,11 +21,12 @@ from .pipeline import run_picks, run_settle, run_snapshot
 from .research import Researcher
 from .scoring import MIN_BETS, MIN_GAMES, interval, scoreboard
 from .sheet import render
-from .soccer_model import SoccerBacktest
 from .soccer_model import backtest as soccer_backtest
 from .store import LOCAL, Store
 
-SPORTS = ("nhl", "soccer", "nfl")
+ESPORTS = ("lol", "cs2")
+SPORTS = ("nhl", "soccer", "nfl", *ESPORTS)
+ESPORTS_START = date(2025, 9, 1)  # Polymarket lists few matches before this
 COMPARE_HOURS = 24.0  # at least; a sport may look further ahead
 
 
@@ -41,7 +45,7 @@ def load_closing(path: Path) -> dict[tuple[str, str, str], tuple[float, float]]:
     return out
 
 
-def _gain(r: Backtest | SoccerBacktest, w: float) -> str:
+def _gain(r: Backtest | ModelTest, w: float) -> str:
     if w == 1 or w not in r.gain_vs_market:
         return ""
     low, mean, high = (1000 * v for v in r.gain_vs_market[w])
@@ -59,15 +63,15 @@ def print_backtest(r: Backtest) -> None:
     print_market(r)
 
 
-def print_soccer_backtest(r: SoccerBacktest) -> None:
-    print(f"Matches predicted: {r.games} (each week uses earlier matches only)")
+def print_match_backtest(r: ModelTest, guess: str) -> None:
+    print(f"Matches predicted: {r.games} (from earlier matches only)")
     print("Log loss, lower is better:")
-    print(f"  always guess the usual home, draw and away rates  {r.base_log_loss:.4f}")
-    print(f"  stats model                                       {r.stats_log_loss:.4f}")
+    print(f"  {guess}  {r.base_log_loss:.4f}")
+    print(f"  {'stats model':<{len(guess)}}  {r.stats_log_loss:.4f}")
     print_market(r)
 
 
-def print_market(r: Backtest | SoccerBacktest) -> None:
+def print_market(r: Backtest | ModelTest) -> None:
     if r.market_games:
         print(f"Against market prices on {r.market_games} games, log loss:")
         print(f"  market {r.market_log_loss:.4f}")
@@ -128,22 +132,28 @@ def make_agents(cfg: dict, db: str, only: str | None) -> list[MarketAgent]:
         "nhl": lambda: NHLAgent(db, key, regions, paid),
         "soccer": lambda: SoccerAgent(db, key, regions, cfg.get("soccer_leagues"), paid),
         "nfl": lambda: NFLAgent(db, key, regions, paid),
+        **{g: lambda g=g: EsportsAgent(g, db) for g in ESPORTS},
     }
     return [make[s]() for s in ([only] if only else SPORTS)]
 
 
-def do_backfill(agent: MarketAgent, since: int, today: date) -> None:
+def do_backfill(agent: MarketAgent, since: int | None, today: date) -> None:
     if agent.key == "nhl":
-        print(f"NHL: stored {agent.backfill(date(since, 10, 1), today)} games")
+        print(f"NHL: stored {agent.backfill(date(since or 2022, 10, 1), today)} games")
         print(f"NHL: stored lineups for {agent.backfill_lineups()} games")
     elif agent.key == "soccer":
-        print(f"SOCCER: stored {agent.backfill(since, today)} matches")
+        print(f"SOCCER: stored {agent.backfill(since or 2018, today)} matches")
+    elif agent.key in ESPORTS:
+        first = date(since, 1, 1) if since else ESPORTS_START
+        print(f"{agent.key.upper()}: stored {agent.backfill(first, today)} matches")
 
 
 def do_picks(agent: MarketAgent, store: Store, args: argparse.Namespace, books: list[str],
              now: datetime) -> list[str]:
     today = now.astimezone(LOCAL).date()
     warnings = [] if agent.has_paid else [
+        "no sportsbook prices for esports in The Odds API, so check your book's price by hand"
+        if agent.key in ESPORTS else
         "no sportsbook prices, prediction markets only (needs ODDS_API_KEY, and paid_odds in config.toml)"]
     try:
         agent.refresh(today)
@@ -179,8 +189,8 @@ def main(argv: list[str] | None = None) -> None:
     ap.add_argument("--sport", choices=SPORTS, help="only this sport (default: all)")
     sub = ap.add_subparsers(dest="cmd", required=True)
     p = sub.add_parser("backfill", help="download past results")
-    p.add_argument("--since", type=int, help="first season's starting year (default: NHL 2022, soccer 2018)")
-    p = sub.add_parser("market-history", help="download past pre-game Kalshi NHL prices (slow, resumable)")
+    p.add_argument("--since", type=int, help="first season's starting year (default: NHL 2022, soccer 2018, esports 2025)")
+    p = sub.add_parser("market-history", help="download past pre-game prices for the backtest: NHL, or --sport lol or cs2 (slow, resumable)")
     p.add_argument("--out", type=Path, default=Path("data/kalshi_nhl.csv"))
     p = sub.add_parser("backtest", help="test the stats models on past seasons")
     p.add_argument("--odds", type=Path, help="NHL only. CSV: date,home,away,home_odds,away_odds")
@@ -221,10 +231,15 @@ def main(argv: list[str] | None = None) -> None:
             raise SystemExit("No past games stored yet. Run: betting backfill")
     if args.cmd == "compare":
         agents = [a for a in agents if a.has_paid]
+        if not agents and args.sport in ESPORTS:
+            raise SystemExit(f"{args.sport.upper()}: The Odds API lists no esports, so there is nothing to compare")
         if not agents:
             raise SystemExit("compare needs sportsbook prices: set ODDS_API_KEY and paid_odds (see README)")
     if args.cmd == "market-history":
         try:
+            if args.sport in ESPORTS:
+                print(f"{args.sport.upper()}: added prices for {agents[0].backfill_prices()} matches")
+                return
             print(f"Added {kalshi_history.download('KXNHLGAME', args.out)} games to {args.out}")
         except FeedError as e:
             raise SystemExit(f"Error: {e}")
@@ -235,12 +250,14 @@ def main(argv: list[str] | None = None) -> None:
         try:
             found: list[str] = []
             if args.cmd == "backfill":
-                do_backfill(agent, args.since or (2018 if agent.key == "soccer" else 2022),
-                            now.astimezone(LOCAL).date())
+                do_backfill(agent, args.since, now.astimezone(LOCAL).date())
             elif args.cmd == "backtest":
                 print(f"\n=== {name} ===")
                 if agent.key == "soccer":
-                    print_soccer_backtest(soccer_backtest(agent.matches()))
+                    print_match_backtest(soccer_backtest(agent.matches()),
+                                         "always guess the usual home, draw and away rates")
+                elif agent.key in ESPORTS:
+                    print_match_backtest(esports_backtest(agent.matches()), "coin flip")
                 else:
                     print_backtest(backtest(agent.games(), load_closing(args.odds) if args.odds else None,
                                              agent.lineups(), args.lineups))

@@ -27,7 +27,7 @@ def run_picks(agent: MarketAgent, store: Store, researcher: Researcher | None, n
     for e in events:
         market = consensus(quotes[e.id])
         if market is None:
-            warnings.append(f"{e.away} at {e.home}: no prices yet, run again later")
+            warnings.append(f"{e.title}: no prices yet, run again later")
             continue
         forecasts[e.id] = {"A": market, "B": pool(market, agent.stats(e), MARKET_WEIGHT)}
     events = [e for e in events if e.id in forecasts]
@@ -38,7 +38,7 @@ def run_picks(agent: MarketAgent, store: Store, researcher: Researcher | None, n
             try:
                 return researcher.forecast(*job)
             except Exception as err:  # one failed lookup must not cost the other versions
-                return f"{job[0].away} at {job[0].home}: no research ({type(err).__name__}: {err})"
+                return f"{job[0].title}: no research ({type(err).__name__}: {err})"
         jobs = [(e, forecasts[e.id]["B"], agent.context(e)) for e in events]
         with ThreadPoolExecutor(RESEARCH_WORKERS) as workers:
             for e, answer in zip(events, workers.map(ask, jobs)):

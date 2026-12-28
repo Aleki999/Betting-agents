@@ -1,0 +1,342 @@
+{
+ "done": [
+  {
+   "id": "1625966",
+   "title": "Counter-Strike: KOMANDA vs Esport Academy Copenhagen (BO3) - United21 Playoffs",
+   "startTime": "2026-12-28T09:20:00Z",
+   "closed": true,
+   "score": "9-13,13-4,13-7|2-1|Bo3",
+   "eventMetadata": {
+    "league": "United21",
+    "leagueTier": "5",
+    "originalStart": "2026-12-28T09:00:00.000Z"
+   },
+   "markets": [
+    {
+     "sportsMarketType": "moneyline",
+     "outcomes": "[\"KOMANDA\", \"Esport Academy Copenhagen\"]",
+     "outcomePrices": "[\"1\", \"0\"]",
+     "clobTokenIds": "[\"463775460705700196899168953237368198759737654961029178116765756847615377408\", \"463775460705700196899168953237368198759737654961029178116765756847615377409\"]",
+     "bestBid": 0.999,
+     "bestAsk": 1,
+     "feesEnabled": true,
+     "feeSchedule": {
+      "exponent": 1,
+      "rate": 0.05,
+      "takerOnly": true,
+      "rebateRate": 0.15
+     },
+     "acceptingOrders": false
+    },
+    {
+     "sportsMarketType": "totals",
+     "outcomes": "[\"Over\", \"Under\"]",
+     "outcomePrices": "[\"1\", \"0\"]",
+     "clobTokenIds": "[\"530199937148933718630463059209066445836604865773568592202718940601937559552\", \"530199937148933718630463059209066445836604865773568592202718940601937559553\"]",
+     "bestBid": 0.999,
+     "bestAsk": 1,
+     "feesEnabled": true,
+     "feeSchedule": {
+      "exponent": 1,
+      "rate": 0.05,
+      "takerOnly": true,
+      "rebateRate": 0.15
+     },
+     "acceptingOrders": false
+    }
+   ],
+   "teams": [
+    {
+     "name": "KOMANDA",
+     "providerId": 139741,
+     "ordering": "home"
+    },
+    {
+     "name": "Esport Academy Copenhagen",
+     "providerId": 138685,
+     "ordering": "away"
+    }
+   ]
+  },
+  {
+   "id": "1625652",
+   "title": "Counter-Strike: Lynn Vision vs Wept Xyloid Melancholy (BO3) - VOID Masters Playoffs",
+   "startTime": "2026-12-28T05:30:00Z",
+   "closed": true,
+   "score": "13-3,13-10,NA|2-0|Bo3",
+   "eventMetadata": {
+    "league": "VOID Masters",
+    "leagueTier": "5",
+    "originalStart": "2026-12-28T05:00:00.000Z"
+   },
+   "markets": [
+    {
+     "sportsMarketType": "moneyline",
+     "outcomes": "[\"Lynn Vision\", \"Wept Xyloid Melancholy\"]",
+     "outcomePrices": "[\"1\", \"0\"]",
+     "clobTokenIds": "[\"453925936845931946119489245524746343177188731583914268531051347522959179776\", \"453925936845931946119489245524746343177188731583914268531051347522959179777\"]",
+     "bestBid": 0.999,
+     "bestAsk": 1,
+     "feesEnabled": true,
+     "feeSchedule": {
+      "exponent": 1,
+      "rate": 0.05,
+      "takerOnly": true,
+      "rebateRate": 0.15
+     },
+     "acceptingOrders": false
+    },
+    {
+     "sportsMarketType": "totals",
+     "outcomes": "[\"Over\", \"Under\"]",
+     "outcomePrices": "[\"0\", \"1\"]",
+     "clobTokenIds": "[\"607292307026932516115940793874701890965697170404359348727530419122094473216\", \"607292307026932516115940793874701890965697170404359348727530419122094473217\"]",
+     "bestBid": null,
+     "bestAsk": 0.001,
+     "feesEnabled": true,
+     "feeSchedule": {
+      "exponent": 1,
+      "rate": 0.05,
+      "takerOnly": true,
+      "rebateRate": 0.15
+     },
+     "acceptingOrders": false
+    }
+   ],
+   "teams": [
+    {
+     "name": "Lynn Vision",
+     "providerId": 126439,
+     "ordering": "home"
+    },
+    {
+     "name": "Wept Xyloid Melancholy",
+     "providerId": 139430,
+     "ordering": "away"
+    }
+   ]
+  },
+  {
+   "id": "1546984",
+   "title": "LoL: VfB eSports vs The Bandits Prime (BO5) - Prime League 2nd Division Playoffs",
+   "startTime": "2026-12-13T16:00:00Z",
+   "closed": true,
+   "score": "000-000|2-3|Bo5",
+   "eventMetadata": {
+    "league": "Prime League 2nd Division",
+    "leagueTier": "5",
+    "originalStart": "2026-12-13T16:00:00.000Z"
+   },
+   "markets": [
+    {
+     "sportsMarketType": "moneyline",
+     "outcomes": "[\"VfB eSports\", \"The Bandits Prime\"]",
+     "outcomePrices": "[\"0\", \"1\"]",
+     "clobTokenIds": "[\"854540533881076992979903161103172882505531486411712791145504371442347671552\", \"854540533881076992979903161103172882505531486411712791145504371442347671553\"]",
+     "bestBid": null,
+     "bestAsk": 0.001,
+     "feesEnabled": true,
+     "feeSchedule": {
+      "exponent": 1,
+      "rate": 0.05,
+      "takerOnly": true,
+      "rebateRate": 0.15
+     },
+     "acceptingOrders": false
+    },
+    {
+     "sportsMarketType": "map_handicap",
+     "outcomes": "[\"VfB eSports\", \"The Bandits Prime\"]",
+     "outcomePrices": "[\"0\", \"1\"]",
+     "clobTokenIds": "[\"634737440269436208830163341728117043042936119156955534607388269574700924928\", \"634737440269436208830163341728117043042936119156955534607388269574700924929\"]",
+     "bestBid": null,
+     "bestAsk": 0.001,
+     "feesEnabled": true,
+     "feeSchedule": {
+      "exponent": 1,
+      "rate": 0.05,
+      "takerOnly": true,
+      "rebateRate": 0.15
+     },
+     "acceptingOrders": false
+    }
+   ],
+   "teams": [
+    {
+     "name": "VfB eSports",
+     "providerId": 137064,
+     "ordering": "home"
+    },
+    {
+     "name": "The Bandits Prime",
+     "providerId": 139730,
+     "ordering": "away"
+    }
+   ]
+  }
+ ],
+ "void": [
+  {
+   "id": "203061",
+   "title": "Counter-Strike: SkinRave vs LAG Gaming (BO3) - CCT North America Series #3 Playoffs",
+   "startTime": "2026-02-10T01:30:00Z",
+   "closed": true,
+   "score": null,
+   "eventMetadata": {},
+   "markets": [
+    {
+     "sportsMarketType": "moneyline",
+     "outcomes": "[\"SkinRave\", \"LAG Gaming\"]",
+     "outcomePrices": "[\"0.5\", \"0.5\"]",
+     "clobTokenIds": "[\"109660276035734551131605495128772099059636416450891144523776874202856409054852\", \"37185710330408676340378268835846109681864743854474728496523853104913656349143\"]",
+     "bestBid": 0.5,
+     "bestAsk": 0.51,
+     "feesEnabled": false,
+     "feeSchedule": null,
+     "acceptingOrders": false
+    },
+    {
+     "sportsMarketType": "map_handicap",
+     "outcomes": "[\"SkinRave\", \"LAG Gaming\"]",
+     "outcomePrices": "[\"0.5\", \"0.5\"]",
+     "clobTokenIds": "[\"45149160553887012775826266348915306118178884854156667201332756707601248088384\", \"74857873855959322309111882715183819330205054162477185105669581865629205216258\"]",
+     "bestBid": 0.49,
+     "bestAsk": 0.5,
+     "feesEnabled": false,
+     "feeSchedule": null,
+     "acceptingOrders": false
+    }
+   ],
+   "teams": [
+    {
+     "name": "SkinRave",
+     "providerId": 137342,
+     "ordering": "home"
+    },
+    {
+     "name": "LAG Gaming",
+     "providerId": 132366,
+     "ordering": "away"
+    }
+   ]
+  }
+ ],
+ "open": [
+  {
+   "id": "1629905",
+   "title": "Counter-Strike: Morningstar vs Wept Xyloid Melancholy (BO3) - VOID Masters Playoffs",
+   "startTime": "2026-12-29T05:00:00Z",
+   "closed": false,
+   "score": null,
+   "eventMetadata": {
+    "league": "VOID Masters",
+    "leagueTier": "5",
+    "originalStart": "2026-12-29T05:00:00.000Z"
+   },
+   "markets": [
+    {
+     "sportsMarketType": "moneyline",
+     "outcomes": "[\"Morningstar\", \"Wept Xyloid Melancholy\"]",
+     "outcomePrices": "[\"0.56\", \"0.44\"]",
+     "clobTokenIds": "[\"574806407377545506399330352332208508563319255300595752701238700847019327488\", \"574806407377545506399330352332208508563319255300595752701238700847019327489\"]",
+     "bestBid": 0.55,
+     "bestAsk": 0.57,
+     "feesEnabled": true,
+     "feeSchedule": {
+      "exponent": 1,
+      "rate": 0.05,
+      "takerOnly": true,
+      "rebateRate": 0.15
+     },
+     "acceptingOrders": true
+    },
+    {
+     "sportsMarketType": "totals",
+     "outcomes": "[\"Over\", \"Under\"]",
+     "outcomePrices": "[\"0.47\", \"0.53\"]",
+     "clobTokenIds": "[\"892375621191052982636903557209018903528341574969663966968790874338883534848\", \"892375621191052982636903557209018903528341574969663966968790874338883534849\"]",
+     "bestBid": 0.44,
+     "bestAsk": 0.5,
+     "feesEnabled": true,
+     "feeSchedule": {
+      "exponent": 1,
+      "rate": 0.05,
+      "takerOnly": true,
+      "rebateRate": 0.15
+     },
+     "acceptingOrders": true
+    }
+   ],
+   "teams": [
+    {
+     "name": "Morningstar",
+     "providerId": 137763,
+     "ordering": "home"
+    },
+    {
+     "name": "Wept Xyloid Melancholy",
+     "providerId": 139430,
+     "ordering": "away"
+    }
+   ]
+  },
+  {
+   "id": "1629904",
+   "title": "Counter-Strike: 5star vs Lynn Vision (BO3) - VOID Masters Playoffs",
+   "startTime": "2026-12-29T03:00:00Z",
+   "closed": false,
+   "score": null,
+   "eventMetadata": {
+    "league": "VOID Masters",
+    "leagueTier": "5",
+    "originalStart": "2026-12-29T03:00:00.000Z"
+   },
+   "markets": [
+    {
+     "sportsMarketType": "moneyline",
+     "outcomes": "[\"5star\", \"Lynn Vision\"]",
+     "outcomePrices": "[\"0.2\", \"0.8\"]",
+     "clobTokenIds": "[\"843446289679263907676553989981975921839970025867538117074277427968814874624\", \"843446289679263907676553989981975921839970025867538117074277427968814874625\"]",
+     "bestBid": 0.19,
+     "bestAsk": 0.21,
+     "feesEnabled": true,
+     "feeSchedule": {
+      "exponent": 1,
+      "rate": 0.05,
+      "takerOnly": true,
+      "rebateRate": 0.15
+     },
+     "acceptingOrders": true
+    },
+    {
+     "sportsMarketType": "totals",
+     "outcomes": "[\"Over\", \"Under\"]",
+     "outcomePrices": "[\"0.445\", \"0.555\"]",
+     "clobTokenIds": "[\"506001667059228631303967956398035423926189893102815606031350910435184345088\", \"506001667059228631303967956398035423926189893102815606031350910435184345089\"]",
+     "bestBid": 0.42,
+     "bestAsk": 0.47,
+     "feesEnabled": true,
+     "feeSchedule": {
+      "exponent": 1,
+      "rate": 0.05,
+      "takerOnly": true,
+      "rebateRate": 0.15
+     },
+     "acceptingOrders": true
+    }
+   ],
+   "teams": [
+    {
+     "name": "5star",
+     "providerId": 138284,
+     "ordering": "home"
+    },
+    {
+     "name": "Lynn Vision",
+     "providerId": 126439,
+     "ordering": "away"
+    }
+   ]
+  }
+ ]
+}
