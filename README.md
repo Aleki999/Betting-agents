@@ -155,6 +155,17 @@ Soccer needs no price download, because its history includes closing odds. Resul
 13,203 matches from 2019 to December 2026: closing odds beat the stats model in all five
 leagues, and mixing in even 15% of the model made forecasts worse.
 
+Esports prices are downloaded with `betting --sport lol market-history` (or `cs2`), then
+`betting --sport lol backtest`. They are Polymarket prices from up to six hours before the start.
+Log loss, October 2025 to December 2026, on matches with a price:
+
+| Game | Matches | Coin flip | Stats model | 70% market, 30% model | Market |
+|---|---|---|---|---|---|
+| League of Legends | 1,888 | 0.6931 | 0.6269 | 0.5465 | 0.5390 |
+| Counter-Strike 2 | 7,271 | 0.6931 | 0.6473 | 0.6075 | 0.6038 |
+
+The market wins in both, and betting on the mix would have lost money.
+
 You can pass any NHL CSV with `date,home,away,home_odds,away_odds` in decimal odds.
 Version C is never backtested: the AI may already know old results.
 
