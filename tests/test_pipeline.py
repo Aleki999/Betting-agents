@@ -23,7 +23,7 @@ class FakeAgent:
     def upcoming(self, now, until):
         return [e for e in self.events if now < e.start <= until]
 
-    def quotes(self, events):
+    def quotes(self, events, paid=True):
         self.quote_calls += 1
         q = [Quote("kalshi", "home", 2.0), Quote("kalshi", "away", 2.0),
              Quote("betmgm_ca_on", "home", 2.3), Quote("betmgm_ca_on", "away", 1.7)]

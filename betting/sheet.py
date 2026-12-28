@@ -15,7 +15,8 @@ def render(store: Store, agent: str, start: datetime, end: datetime, bettable: C
     out = [f"# {agent.upper()} picks, {start.astimezone(LOCAL):%a %b %-d %Y}", "",
            "A = market odds only. B = A plus the stats model. C = B plus AI research. "
            "\"Bet at 2.10+\" means skip it if your book pays less than 2.10. "
-           "Odds are decimal. Stakes are paper money from a 1000 bankroll.", ""]
+           "Odds are decimal. Stakes are paper money from a 1000 bankroll.", "",
+           "**B did not beat A on past seasons, so its bets are an experiment, not advice.**", ""]
     unavailable = False
     for e in events:
         out += [f"## {e.away} at {e.home}, {e.start.astimezone(LOCAL):%-I:%M %p} Toronto time", ""]

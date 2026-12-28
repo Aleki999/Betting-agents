@@ -9,10 +9,9 @@ from datetime import date, datetime, timedelta
 from pathlib import Path
 
 from ..feeds import kalshi, nhl, odds_api, polymarket
-from ..feeds.common import Listing
-from ..feeds.http import FeedError
+from ..feeds.common import Listing, attach, gather
 from ..models import Event, Probs, Quote
-from ..nhl_model import Lineups, NHLModel, train
+from ..nhl_model import MIN_TRAIN, Lineups, NHLModel, train
 from ..nhl_players import Goalie, Lineup, Skater
 from ..nhl_types import Game
 from ..store import LOCAL
@@ -34,6 +33,7 @@ SHORT = {"NJ": "NJD", "LA": "LAK", "SJ": "SJS", "TB": "TBL"}
 RELOCATED = {"ARI": "UTA"}  # carry the club's history to its new city
 VOID_AFTER = timedelta(hours=48)
 WORKERS = 4
+PAID = "the odds api"
 
 GAMES = """CREATE TABLE IF NOT EXISTS nhl_games(
   id INTEGER PRIMARY KEY, season INTEGER, date TEXT, home TEXT, away TEXT,
@@ -61,9 +61,11 @@ def _local_day(event: Event) -> date:
 
 class NHLAgent:
     key = "nhl"
+    predicts = True
+    hours = 14.0
 
     def __init__(self, db_path: str | Path, odds_key: str | None = None,
-                 regions: list[str] | None = None):
+                 regions: list[str] | None = None, paid: set[str] | None = None):
         Path(db_path).parent.mkdir(parents=True, exist_ok=True)
         self.db = sqlite3.connect(db_path, timeout=300)
         self.db.execute(GAMES)
@@ -73,9 +75,13 @@ class NHLAgent:
             "kalshi": lambda: kalshi.fetch("KXNHLGAME"),
             "polymarket": lambda: polymarket.fetch("nhl"),
         }
-        if odds_key:
-            self.sources["the odds api"] = lambda: odds_api.fetch(
+        self.has_paid = bool(odds_key) and (paid is None or "nhl" in paid)
+        if self.has_paid:
+            self.sources[PAID] = lambda: odds_api.fetch(
                 odds_key, "icehockey_nhl", regions or ["ca"])
+
+    def ready(self) -> bool:
+        return self.db.execute("SELECT COUNT(*) FROM nhl_games").fetchone()[0] >= MIN_TRAIN
 
     # past games
     def backfill(self, first: date, last: date) -> int:
@@ -153,25 +159,9 @@ class NHLAgent:
                        for g in games.values() if now < g.start <= until
                        and g.home in TEAMS and g.away in TEAMS), key=lambda e: (e.start, e.id))
 
-    def quotes(self, events: list[Event]) -> tuple[dict[str, list[Quote]], list[str]]:
-        warnings: list[str] = []
-        prices: dict[tuple, list[tuple[str, dict[str, float]]]] = {}
-        for source in self.sources.values():
-            try:
-                listings = source()
-            except FeedError as e:
-                warnings.append(str(e))
-                continue
-            for item in listings:
-                odds = {team_code(n): o for n, o in item.odds.items()}
-                prices.setdefault((item.day, frozenset(odds)), []).append((item.book, odds))
-        out = {}
-        for e in events:
-            home, away = team_code(e.home), team_code(e.away)
-            out[e.id] = [Quote(book, side, odds[team])
-                         for book, odds in prices.get((_local_day(e), frozenset((home, away))), [])
-                         for side, team in (("home", home), ("away", away))]
-        return out, warnings
+    def quotes(self, events: list[Event], paid: bool = True) -> tuple[dict[str, list[Quote]], list[str]]:
+        listings, warnings = gather(f for name, f in self.sources.items() if paid or name != PAID)
+        return attach(events, listings, team_code), warnings
 
     def _model_args(self, e: Event) -> tuple[str, str, date, int]:
         year = int(e.id.split(":")[1][:4])

@@ -28,7 +28,7 @@ def _requested_wait(headers) -> float:
         return 10.0
 
 
-def get_json(url: str, params: dict | None = None) -> Any:
+def _get(url: str, params: dict | None) -> requests.Response:
     site = urlsplit(url).hostname
     for _ in range(MAX_THROTTLED):
         try:
@@ -43,7 +43,16 @@ def get_json(url: str, params: dict | None = None) -> Any:
         time.sleep(wait)
     if not r.ok:
         raise FeedError(f"{site}: HTTP {r.status_code}")
+    return r
+
+
+def get_json(url: str, params: dict | None = None) -> Any:
+    r = _get(url, params)
     try:
         return r.json()
     except ValueError:
-        raise FeedError(f"{site}: reply was not JSON") from None
+        raise FeedError(f"{urlsplit(url).hostname}: reply was not JSON") from None
+
+
+def get_text(url: str) -> str:
+    return _get(url, None).content.decode("utf-8-sig", errors="replace")

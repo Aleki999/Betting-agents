@@ -10,3 +10,10 @@ books = [
 # The Odds API regions. Each costs one credit per call (the free plan has 500 a month).
 # "eu" adds Pinnacle.
 regions = ["ca", "eu"]
+
+# Soccer leagues to predict: epl, laliga, bundesliga, seriea, ligue1.
+soccer_leagues = ["epl", "laliga", "bundesliga", "seriea", "ligue1"]
+
+# Where sportsbook credits are spent. Everything else uses the free Kalshi and
+# Polymarket prices only. All five soccer leagues at once would go over the free plan.
+paid_odds = ["nhl", "nfl", "epl", "laliga"]

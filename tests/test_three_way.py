@@ -101,5 +101,6 @@ def test_sheet_shows_the_draw(tmp_path):
     s.add_prediction(EV.id, "A", {"home": .3, "draw": .3, "away": .4}, now)
     s.add_bet(Bet(EV.id, "draw", "mine", 3.9, 10, .3), "A", now)
     text = render(s, "soccer", now, START, {"mine"})
+    assert "did not beat A on past seasons" in text
     assert "| Version | Tottenham Hotspur | Draw | Brighton & Hove Albion |" in text
     assert "30.0%, bet at 3.43+ | 30.0%, bet at 3.43+ | 40.0%, bet at 2.57+ | Draw 3.90 mine" in text

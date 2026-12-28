@@ -24,14 +24,14 @@ _ALIASES = {
     "sociedad": "real sociedad", "real betis": "betis", "real betis sevilla": "betis",
     "espanol": "espanyol", "espanyol barcelona": "espanyol", "vallecano": "rayo vallecano",
     "rayo vallecano madrid": "rayo vallecano", "celta": "celta vigo", "deportivo alaves": "alaves",
-    "la coruna": "deportivo la coruna", "deportivo": "deportivo la coruna", "sp gijon": "sporting gijon",
+    "la coruna": "deportivo la coruna", "deportivo": "deportivo la coruna", "deportivo a coruna": "deportivo la coruna", "sp gijon": "sporting gijon",
     "real oviedo": "oviedo", "real valladolid": "valladolid", "santander": "racing santander",
     "real racing": "racing santander", "racing": "racing santander", "real racing santander": "racing santander",
     # Germany
     "bayern munich": "bayern", "bayern munchen": "bayern", "borussia dortmund": "dortmund",
     "bayer leverkusen": "leverkusen", "mgladbach": "monchengladbach",
     "borussia monchengladbach": "monchengladbach", "borussia mgladbach": "monchengladbach",
-    "gladbach": "monchengladbach", "ein frankfurt": "frankfurt", "eintracht frankfurt": "frankfurt",
+    "m gladbach": "monchengladbach", "gladbach": "monchengladbach", "ein frankfurt": "frankfurt", "eintracht frankfurt": "frankfurt",
     "cologne": "koln", "werder bremen": "bremen", "rasenballsport leipzig": "leipzig", "rb leipzig": "leipzig",
     "hertha berlin": "hertha", "hertha bsc": "hertha", "schalke 04": "schalke", "st pauli": "st pauli",
     "hamburger": "hamburg", "hamburger hsv": "hamburg", "hsv": "hamburg", "greuther furth": "furth",
@@ -51,7 +51,7 @@ _ALIASES = {
     "racing strasbourg": "strasbourg", "st etienne": "saint etienne", "havre": "le havre",
     "le havre": "le havre", "clermont foot": "clermont", "clermont foot 63": "clermont",
     "montpellier herault": "montpellier", "toulouse football": "toulouse", "nimes olympique": "nimes",
-    "estac troyes": "troyes", "dijon fco": "dijon", "girondins bordeaux": "bordeaux",
+    "estac troyes": "troyes", "es troyes": "troyes", "stade brest 29": "brest", "dijon fco": "dijon", "girondins bordeaux": "bordeaux",
     "le mans 72": "le mans",
 }
 

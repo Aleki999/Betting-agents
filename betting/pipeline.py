@@ -68,11 +68,14 @@ def run_picks(agent: MarketAgent, store: Store, researcher: Researcher | None, n
 
 
 def run_snapshot(agent: MarketAgent, store: Store, now: datetime, before: timedelta) -> list[str]:
-    """Record prices for events we follow that are about to start, to measure closing-line value."""
+    """Record prices for events we follow that are about to start, to measure closing-line value.
+
+    Free sources are enough: the fair closing price comes from the exchanges.
+    """
     events = [e for e in agent.upcoming(now, now + before) if store.has_prediction(e.id) or store.has_quotes(e.id)]
     if not events:
         return []
-    quotes, warnings = agent.quotes(events)
+    quotes, warnings = agent.quotes(events, paid=False)
     for e in events:
         store.add_event(e)
         store.add_quotes(e.id, quotes[e.id], now)

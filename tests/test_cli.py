@@ -31,7 +31,7 @@ def test_picks_before_backfill_explains_what_to_do(tmp_path):
 def test_compare_without_a_key_says_what_is_needed(tmp_path, monkeypatch):
     monkeypatch.delenv("ODDS_API_KEY", raising=False)
     with pytest.raises(SystemExit, match="ODDS_API_KEY"):
-        main(["--db", str(tmp_path / "t.db"), "compare"])
+        main(["--db", str(tmp_path / "t.db"), "--sport", "nhl", "compare"])
 
 
 def test_compare_prints_books_and_value(tmp_path, monkeypatch, capsys):
@@ -43,7 +43,60 @@ def test_compare_prints_books_and_value(tmp_path, monkeypatch, capsys):
          for o, p in (("home", h), ("away", a))]
     monkeypatch.setenv("ODDS_API_KEY", "x")
     monkeypatch.setattr(NHLAgent, "upcoming", lambda self, now, until: [ev])
-    monkeypatch.setattr(NHLAgent, "quotes", lambda self, events: ({"nhl:1": q}, []))
-    main(["--db", str(tmp_path / "t.db"), "compare"])
+    monkeypatch.setattr(NHLAgent, "quotes", lambda self, events, paid=True: ({"nhl:1": q}, []))
+    main(["--db", str(tmp_path / "t.db"), "--sport", "nhl", "compare"])
     out = capsys.readouterr().out
     assert "Boston Bruins" in out and "2.10 at betano_ca_on" in out and "+5.0%" in out
+
+
+@pytest.fixture
+def two_sports(monkeypatch):
+    """NHL is down; NFL has one game with a generous price."""
+    from datetime import datetime, timedelta, timezone
+    from betting.agents.nfl import NFLAgent
+    from betting.agents.nhl import NHLAgent
+    from betting.agents.soccer import SoccerAgent
+    from betting.feeds.http import FeedError
+    from betting.models import Event, Quote
+    ev = Event("nfl:1", "nfl", datetime.now(timezone.utc) + timedelta(minutes=30), "Denver Broncos", "New York Jets")
+    q = [Quote(b, o, p) for b, h, a in (("pinnacle", 1.95, 1.95), ("betano_ca_on", 2.1, 1.8))
+         for o, p in (("home", h), ("away", a))]
+    paid_calls = []
+
+    def down(self, now, until):
+        raise FeedError("api-web.nhle.com: HTTP 503")
+
+    def quotes(self, events, paid=True):
+        paid_calls.append(paid)
+        return {"nfl:1": q}, []
+    monkeypatch.setenv("ODDS_API_KEY", "x")
+    monkeypatch.setattr(NHLAgent, "upcoming", down)
+    monkeypatch.setattr(SoccerAgent, "upcoming", lambda self, now, until: [])
+    monkeypatch.setattr(NFLAgent, "upcoming", lambda self, now, until: [ev])
+    monkeypatch.setattr(NFLAgent, "quotes", quotes)
+    return paid_calls
+
+
+def test_one_sport_failing_does_not_stop_the_others(tmp_path, two_sports, capsys):
+    main(["--db", str(tmp_path / "t.db"), "compare"])
+    out = capsys.readouterr().out
+    assert "Denver Broncos" in out and "NHL: api-web.nhle.com: HTTP 503" in out
+
+
+def test_snapshots_never_spend_credits(tmp_path, two_sports):
+    db = str(tmp_path / "t.db")
+    main(["--db", db, "--sport", "nfl", "compare"])
+    main(["--db", db, "--sport", "nfl", "snapshot"])
+    assert two_sports == [True, False]
+
+
+def test_sport_without_a_model_makes_no_picks(tmp_path):
+    with pytest.raises(SystemExit, match="NFL has no prediction model"):
+        main(["--db", str(tmp_path / "t.db"), "--sport", "nfl", "picks", "--no-research"])
+
+
+def test_a_mistyped_league_is_reported(tmp_path):
+    c = tmp_path / "c.toml"
+    c.write_text('soccer_leagues = ["eplx"]\n')
+    with pytest.raises(SystemExit, match="eplx"):
+        main(["--db", str(tmp_path / "t.db"), "--config", str(c), "report"])

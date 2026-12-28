@@ -4,15 +4,24 @@ Agents that predict events, compare their probabilities with market odds, and
 grade themselves with paper money. The question they answer: **does analysing
 data beforehand beat the market, and by how much?**
 
-The NHL agent is the first. It never places a real bet. It publishes a pick for
-every game, and you can bet by hand if you choose.
+No agent ever places a real bet. Each publishes a pick for every game, and you can
+bet by hand if you choose.
+
+| Sport | Predicts | Compares sportsbooks |
+|---|---|---|
+| NHL | winner | yes |
+| Soccer: Premier League, La Liga, Bundesliga, Serie A, Ligue 1 | home, draw, away after 90 minutes | yes |
+| NFL | no model yet | yes |
+
+Every command covers all sports. Add `--sport nhl`, `--sport soccer` or `--sport nfl`
+right after `betting` for one.
 
 ## Three versions of every prediction
 
 | Version | Uses |
 |---|---|
 | A | Market odds only |
-| B | A plus a stats model (team rating, recent goals and shots, back-to-backs, starting goalies, skaters) |
+| B | A plus a stats model. NHL: team rating, recent goals and shots, back-to-backs, starting goalies, skaters. Soccer: attack and defence ratings from goals and shots on target |
 | C | B plus AI web research (starting goalies, injuries, news) |
 
 B minus A shows what data is worth. C minus B shows what AI research is worth.
@@ -41,11 +50,11 @@ python3 -m venv .venv && . .venv/bin/activate && pip install -e '.[dev]'
 
 | Needed for | What | Required? |
 |---|---|---|
-| Kalshi and Polymarket prices, NHL data | nothing | |
+| Kalshi and Polymarket prices, schedules, results | nothing | |
 | Canadian sportsbook prices | `ODDS_API_KEY` from https://the-odds-api.com (free plan: 500 credits a month) | recommended |
 | Version C | `ant auth login   # or set ANTHROPIC_API_KEY, ant CLI: https://platform.claude.com/docs/en/cli-sdks-libraries/cli/quickstart` | optional, costs money per game |
 
-Edit `config.toml` so it lists only books you have an account with.
+Edit `config.toml`: your books, the soccer leagues to follow, and where to spend odds credits.
 
 Then load past games once (can take 30 minutes or more, safe to stop and repeat):
 
@@ -57,7 +66,7 @@ betting backfill
 
 | Command | When | What it does |
 |---|---|---|
-| `betting picks` | once a day, before the first game | predicts every game in the next 14 hours, writes `reports/nhl-<date>.md` |
+| `betting picks` | once a day, before the first game | predicts NHL games in the next 14 hours and soccer in the next 24, writes one sheet per sport in `reports/` |
 | `betting picks --no-research` | instead, to skip version C | same, with no Claude API cost |
 | `betting compare` | once a day, and before you bet | lists generous prices at your books, scores each book |
 | `betting snapshot` | every 30 minutes | records closing prices of games about to start |
@@ -65,7 +74,7 @@ betting backfill
 | `betting report` | any time | shows whether B and C beat A |
 
 A prediction is locked once made. Running `picks` again only adds new games.
-`snapshot` uses odds credits only when a game you follow starts within 45 minutes.
+`snapshot` uses only free prices (Kalshi and Polymarket), so it costs no credits.
 
 On a Mac, `setup_mac.sh` does this for you. Example schedule for `crontab -e` on Linux, with your own path, on a computer set to Toronto time:
 
@@ -76,8 +85,9 @@ On a Mac, `setup_mac.sh` does this for you. Example schedule for `crontab -e` on
 0 6 * * *     cd /path/to/Betting-agents && .venv/bin/betting settle
 ```
 
-Each price check costs 2 credits (one per region). This schedule uses about 4 a day
-plus 2 for each different game start time, so a busy month comes close to the free 500.
+Each check of one league costs 2 credits (one per region), and only on days it has games.
+With the default `paid_odds` this schedule should use roughly 350 of the free 500 a month.
+Each further soccer league adds about 85.
 
 ## Comparing sportsbooks
 
@@ -91,6 +101,11 @@ your books that pays at least 3% more than fair. For each book it then tracks:
 - **vs closing price**: how those bets compare with the fair price just before the game.
   Above zero, range included, is the first real sign of an edge.
 - **return**: what those bets earned at one unit each. Very noisy for the first few hundred.
+
+This idea was checked on 13,000 past soccer matches. Taking the best price among dozens
+of mostly European books beat the closing price by about 4% on average, but the bets
+returned between -10% and +9%, so a profit is not proven. One book on its own, such as
+bet365, rarely offered such prices and showed no clear edge. No Canadian book was in that data.
 
 Check the price at the book itself before betting: a generous price is often old, a
 mistake, or gone within minutes. Books may also limit accounts that win this way.
@@ -132,7 +147,11 @@ Add `--lineups known` to test with the players who really dressed instead of a m
 Result on 2,077 games from April 2025 to December 2026: the market alone predicts
 better than the stats model, and mixing the two showed no measurable gain.
 
-You can pass any CSV with `date,home,away,home_odds,away_odds` in decimal odds.
+Soccer needs no price download, because its history includes closing odds. Result on
+13,203 matches from 2019 to December 2026: closing odds beat the stats model in all five
+leagues, and mixing in even 15% of the model made forecasts worse.
+
+You can pass any NHL CSV with `date,home,away,home_odds,away_odds` in decimal odds.
 Version C is never backtested: the AI may already know old results.
 
 ## Adding a market

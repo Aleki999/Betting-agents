@@ -52,3 +52,15 @@ def test_ev_kelly_and_min_odds():
     assert kelly(0.5, 2.1) == pytest.approx(0.05 / 1.1)
     assert kelly(0.4, 2.0) == 0
     assert ev(0.5, min_odds(0.5, 0.03)) == pytest.approx(0.03)
+
+
+def test_devig_takes_more_of_the_cut_from_longshots():
+    p = devig({"home": 1.25, "draw": 6.0, "away": 12.0})
+    raw = {"home": 1 / 1.25, "draw": 1 / 6, "away": 1 / 12}
+    assert sum(p.values()) == pytest.approx(1)
+    assert p["away"] / raw["away"] < p["draw"] / raw["draw"] < p["home"] / raw["home"]
+
+
+def test_devig_handles_prices_without_a_cut():
+    p = devig({"home": 2.1, "away": 2.1})
+    assert p == pytest.approx({"home": .5, "away": .5})

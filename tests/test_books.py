@@ -2,6 +2,7 @@ from datetime import datetime, timedelta, timezone
 import pytest
 from betting.books import book_table, value_now
 from betting.models import Event, Quote
+from betting.odds import devig
 from betting.store import Store
 
 T0 = datetime(2026, 12, 27, 17, tzinfo=timezone.utc)
@@ -49,7 +50,7 @@ def test_value_bet_is_graded_once_from_the_first_snapshot(store):
     store.settle("nhl:1", "home")
     r = book_table(store, "nhl", {"generous"})["generous"]
     assert r.value_bets == 1 and r.returns == [pytest.approx(1.10)]
-    assert r.clv == [pytest.approx(2.10 * (2.10 / 3.90) - 1)]  # fair close from sharp books only
+    assert r.clv == [pytest.approx(2.10 * devig({"home": 1.80, "away": 2.10})["home"] - 1)]  # fair close from sharp books only
 
 
 def test_later_snapshot_counts_when_value_appears_later(store):
@@ -91,7 +92,7 @@ def test_snapshot_follows_games_that_were_only_compared(store):
     class Agent:
         key = "nhl"
         def upcoming(self, now, until): return [ev]
-        def quotes(self, events): return {"nhl:1": FAIR}, []
+        def quotes(self, events, paid=True): return {"nhl:1": FAIR}, []
     store.add_quotes("nhl:1", FAIR, T0)
     run_snapshot(Agent(), store, START - timedelta(minutes=20), timedelta(minutes=45))
     assert len(store.pregame_snapshots("nhl")[0][3]) == 2
