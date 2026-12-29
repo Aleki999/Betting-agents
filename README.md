@@ -11,7 +11,7 @@ bet by hand if you choose.
 |---|---|---|
 | NHL | winner | yes |
 | Soccer: Premier League, La Liga, Bundesliga, Serie A, Ligue 1 | home, draw, away after 90 minutes | yes |
-| NFL | no model yet | yes |
+| NFL | winner | yes |
 | Esports: League of Legends (`lol`), Counter-Strike 2 (`cs2`) | match winner | no, The Odds API lists no esports |
 
 Every command covers all sports. Add `--sport nhl`, `soccer`, `nfl`, `lol` or `cs2`
@@ -22,7 +22,7 @@ right after `betting` for one.
 | Version | Uses |
 |---|---|
 | A | Market odds only |
-| B | A plus a stats model. NHL: team rating, recent goals and shots, back-to-backs, starting goalies, skaters. Soccer: attack and defence ratings from goals and shots on target. Esports: a skill rating per team from maps won and lost |
+| B | A plus a stats model. NHL: team rating, recent goals and shots, back-to-backs, starting goalies, skaters. NFL: team and quarterback ratings from final margins, home field, rest days. Soccer: attack and defence ratings from goals and shots on target. Esports: a skill rating per team from maps won and lost |
 | C | B plus AI web research (starting goalies, injuries, news) |
 
 B minus A shows what data is worth. C minus B shows what AI research is worth.
@@ -67,7 +67,7 @@ betting backfill
 
 | Command | When | What it does |
 |---|---|---|
-| `betting picks` | once a day, before the first game | predicts NHL games in the next 14 hours and soccer and esports in the next 24, writes one sheet per sport in `reports/` |
+| `betting picks` | once a day, before the first game | predicts NHL games in the next 14 hours and the other sports in the next 24, writes one sheet per sport in `reports/` |
 | `betting picks --no-research` | instead, to skip version C | same, with no Claude API cost |
 | `betting compare` | once a day, and before you bet | lists generous prices at your books, scores each book |
 | `betting snapshot` | every 30 minutes | records closing prices of games about to start |
@@ -94,7 +94,7 @@ another game could pass US$2, so it can cost up to about US$60 a month. Games ov
 To change that, add to `config.toml`:
 
 ```toml
-research = ["nhl"]          # nhl, soccer, lol, cs2, or [] for none
+research = ["nhl"]          # nhl, soccer, nfl, lol, cs2, or [] for none
 research_daily_usd = 2.0
 ```
 
@@ -121,7 +121,7 @@ On a Mac, `setup_mac.sh` does this for you. Example schedule for `crontab -e` on
 ```
 
 Each check of one league costs 2 credits (one per region), and only on days it has games.
-With the default `paid_odds` this schedule should use roughly 350 of the free 500 a month.
+With the default `paid_odds` this schedule should use roughly 380 of the free 500 a month.
 Each further soccer league adds about 85.
 
 ## Comparing sportsbooks
@@ -151,6 +151,8 @@ mistake, or gone within minutes. Books may also limit accounts that win this way
   the lowest price that still leaves a 3% expected profit. If your book pays less, skip it.
 - **Model assumes: expected starters**: goalies guessed from recent starts, right about
   two times in three. If the confirmed starter differs, skip the game.
+- **Model assumes: starting quarterbacks**: for the NFL, taken from the nflverse schedule. If someone
+  else starts, skip the game.
 - **PASS** is the normal answer. Most prices are fair.
 - `*` marks a price shown for comparison that you cannot bet, such as Kalshi.
 
@@ -185,6 +187,11 @@ better than the stats model, and mixing the two showed no measurable gain.
 Soccer needs no price download, because its history includes closing odds. Result on
 13,203 matches from 2019 to December 2026: closing odds beat the stats model in all five
 leagues, and mixing in even 15% of the model made forecasts worse.
+
+NFL history also includes closing odds. Settings were chosen on 2006-2015 only. Result on 2,987
+games from 2016 to December 2026: log loss 0.6083 for the market, 0.6251 for the stats model
+and 0.6100 for the 70/30 mix, so the market wins and mixing showed no measurable gain. This test
+knows who really started at quarterback; before the game the agent uses the expected starter.
 
 Esports prices are downloaded with `betting --sport lol market-history` (or `cs2`), then
 `betting --sport lol backtest`. They are Polymarket prices from up to six hours before the start.

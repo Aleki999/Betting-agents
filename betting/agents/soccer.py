@@ -40,7 +40,6 @@ def season_of(day: date) -> int:
 
 class SoccerAgent(EspnAgent):
     key = "soccer"
-    predicts = True
     draws = True
     hours = 24.0  # European matches can start before the daily run
 

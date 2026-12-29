@@ -90,8 +90,8 @@ def test_snapshots_never_spend_credits(tmp_path, two_sports):
     assert two_sports == [True, False]
 
 
-def test_sport_without_a_model_makes_no_picks(tmp_path):
-    with pytest.raises(SystemExit, match="NFL has no prediction model"):
+def test_nfl_picks_need_past_games(tmp_path):
+    with pytest.raises(SystemExit, match="No past games"):
         main(["--db", str(tmp_path / "t.db"), "--sport", "nfl", "picks", "--no-research"])
 
 

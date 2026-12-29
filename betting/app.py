@@ -19,7 +19,7 @@ RESULTS = 30
 AGENTS = {
     "nhl": ("NHL", "Winner", "On 2,077 past games the market predicted better than this model. Mixing them showed no measurable gain."),
     "soccer": ("Soccer", "Home, draw or away after 90 minutes", "On 13,203 past matches the market beat this model in all five leagues."),
-    "nfl": ("NFL", "Sportsbook comparison only", "There is no NFL prediction model yet."),
+    "nfl": ("NFL", "Winner", "On 2,987 past games the market predicted better than this model. Mixing them showed no measurable gain."),
     "lol": ("LoL", "League of Legends match winner", "On 1,888 past matches the market predicted much better than this model."),
     "cs2": ("CS2", "Counter-Strike 2 match winner", "On 7,271 past matches the market predicted better than this model."),
 }
@@ -75,7 +75,7 @@ def agent_data(db: str | Path, key: str, books: list[str], now: datetime) -> dic
     store = Store(db)
     try:
         return {
-            "key": key, "name": name, "about": about, "evidence": evidence, "predicts": key != "nfl",
+            "key": key, "name": name, "about": about, "evidence": evidence,
             "need_games": MIN_GAMES, "need_bets": MIN_BETS, "edge": MIN_EV, "sharp": sorted(SHARP),
             "upcoming": [_game(store, e, books) for e in store.events_between(key, now, now + timedelta(days=7))],
             "results": _results(store, key),

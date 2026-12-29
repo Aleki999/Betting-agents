@@ -21,7 +21,6 @@ TABLE = """CREATE TABLE IF NOT EXISTS esports_matches(
 
 
 class EsportsAgent:
-    predicts = True
     has_paid = False  # The Odds API lists no esports
     hours = 24.0
 

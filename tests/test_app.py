@@ -49,7 +49,6 @@ def test_agents_do_not_mix(db):
     d = agent_data(db, "soccer", MINE, NOW)
     assert d["upcoming"] == d["results"] == d["value"] == d["books"] == []
     assert not agent_data(db, "nhl", ["bet365_ca_on"], NOW)["upcoming"][0]["versions"][1]["bet"]["yours"]
-    assert agent_data(db, "nfl", MINE, NOW)["predicts"] is False
 
 
 def test_server_is_local_and_read_only(db):

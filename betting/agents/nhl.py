@@ -61,7 +61,6 @@ def _local_day(event: Event) -> date:
 
 class NHLAgent:
     key = "nhl"
-    predicts = True
     hours = 14.0
 
     def __init__(self, db_path: str | Path, odds_key: str | None = None,

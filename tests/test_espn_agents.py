@@ -62,7 +62,6 @@ def test_nfl_result_and_tie(tmp_path, scoreboard):
     a = NFLAgent(tmp_path / "t.db")
     late = Event("nfl:401873154", "nfl", datetime(2026, 12, 28, 1, 20, tzinfo=timezone.utc), "Dallas Cowboys", "Jacksonville Jaguars")
     assert a.result(late, NOW) == "away"
-    assert not a.predicts and SoccerAgent(tmp_path / "t.db").predicts
 
 
 def test_postponed_match_is_void():

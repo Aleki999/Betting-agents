@@ -7,7 +7,6 @@ from ..models import Event, Probs, Quote
 
 class MarketAgent(Protocol):
     key: str
-    predicts: bool   # False: prices and results only, no model
     has_paid: bool   # sportsbook prices are available
     hours: float     # how far ahead a daily run looks
 

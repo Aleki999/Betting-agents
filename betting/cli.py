@@ -19,6 +19,7 @@ from .esports_model import backtest as esports_backtest
 from .evaluate import ModelTest
 from .feeds import kalshi_history
 from .feeds.http import FeedError
+from .nfl_model import backtest as nfl_backtest
 from .nhl_model import Backtest, backtest
 from .odds import consensus, pool
 from .pipeline import MARKET_WEIGHT, run_picks, run_settle, run_snapshot
@@ -155,6 +156,8 @@ def do_backfill(agent: MarketAgent, since: int | None, today: date) -> None:
         print(f"NHL: stored lineups for {agent.backfill_lineups()} games")
     elif agent.key == "soccer":
         print(f"SOCCER: stored {agent.backfill(since or 2018, today)} matches")
+    elif agent.key == "nfl":
+        print(f"NFL: stored {agent.backfill()} games")
     elif agent.key in ESPORTS:
         first = date(since, 1, 1) if since else ESPORTS_START
         print(f"{agent.key.upper()}: stored {agent.backfill(first, today)} matches")
@@ -232,7 +235,7 @@ def main(argv: list[str] | None = None) -> None:
     ap.add_argument("--sport", choices=SPORTS, help="only this sport (default: all)")
     sub = ap.add_subparsers(dest="cmd", required=True)
     p = sub.add_parser("backfill", help="download past results")
-    p.add_argument("--since", type=int, help="first season's starting year (default: NHL 2022, soccer 2018, esports 2025)")
+    p.add_argument("--since", type=int, help="first season's starting year (default: NHL 2022, soccer 2018, esports 2025; NFL always loads all)")
     p = sub.add_parser("market-history", help="download past pre-game prices for the backtest: NHL, or --sport lol or cs2 (slow, resumable)")
     p.add_argument("--out", type=Path, default=Path("data/kalshi_nhl.csv"))
     p = sub.add_parser("backtest", help="test the stats models on past seasons")
@@ -271,10 +274,6 @@ def main(argv: list[str] | None = None) -> None:
     agents = [a for a in agents if a.key not in getattr(args, "skip", [])]
     if args.cmd == "try-research":
         agents = [a for a in agents if a.key == (args.sport or "nhl")]
-    if args.cmd in ("picks", "report", "backtest", "backfill", "try-research"):
-        if args.sport and not agents[0].predicts:
-            raise SystemExit(f"{args.sport.upper()} has no prediction model yet, only `compare`")
-        agents = [a for a in agents if a.predicts]
     if args.cmd in ("picks", "backtest", "try-research"):
         for a in agents:
             if not a.ready():
@@ -309,6 +308,8 @@ def main(argv: list[str] | None = None) -> None:
                 if agent.key == "soccer":
                     print_match_backtest(soccer_backtest(agent.matches()),
                                          "always guess the usual home, draw and away rates")
+                elif agent.key == "nfl":
+                    print_match_backtest(nfl_backtest(agent.games()), "always guess the home-win rate")
                 elif agent.key in ESPORTS:
                     print_match_backtest(esports_backtest(agent.matches()), "coin flip")
                 else:

@@ -74,24 +74,20 @@ function verdict(v,d){
   return`Too early: ${v.games} of ${d.need_games} games and ${v.clv_bets} of ${d.need_bets} bets`;
 }
 function draw(d){
-  const parts=[el("h1",{},d.name),el("p",{className:"soft"},d.about),el("p",{},d.evidence,d.predicts?" Treat its bets as an experiment.":"")];
-  if(d.predicts){
-    parts.push(el("h2",{},"Upcoming picks"));
-    parts.push(...(d.upcoming.length?d.upcoming.map(g=>game(g,d)):[el("p",{className:"soft"},"No picks right now. New ones appear here after the next daily run, when there are games.")]));
-  }
+  const parts=[el("h1",{},d.name),el("p",{className:"soft"},d.about),el("p",{},d.evidence," Treat its bets as an experiment.")];
+  parts.push(el("h2",{},"Upcoming picks"));
+  parts.push(...(d.upcoming.length?d.upcoming.map(g=>game(g,d)):[el("p",{className:"soft"},"No picks right now. New ones appear here after the next daily run, when there are games.")]));
   parts.push(el("h2",{},"Generous prices at your books"));
   parts.push(d.value.length?table(["Game","Bet on","Price","Above fair","Seen"],d.value.map(v=>[[v.title,el("div",{className:"small soft"},when(v.start))],v.side,`${v.odds.toFixed(2)}, ${book(v.book)}`,el("span",{className:"good"},signed(v.value)),when(v.seen)]))
     :el("p",{className:"soft"},d.key==="lol"||d.key==="cs2"?"The price service lists no esports. Type your book's price on a pick above to check it.":d.books.length?"None at the last check.":"No sportsbook prices recorded yet. They need the odds key from setup and arrive with the daily book comparison."));
-  if(d.predicts){
-    parts.push(el("h2",{},"Is it working?"),el("p",{className:"soft small"},"Paper money. Each version starts with 1000."));
-    parts.push(table(["Based on","Verdict","Graded games","Bets","Profit","Bankroll","Against closing price"],
-      Object.entries(d.versions).map(([k,v])=>[VERSION[k],el("div",{className:"wide"},verdict(v,d)),String(v.games),String(v.bets),el("span",{className:v.bets?v.profit>=0?"good":"bad":""},v.bets?money(v.profit):"\u2013"),v.bankroll.toFixed(2),range(v.clv)])));
-    parts.push(el("h2",{},"Recent results"));
-    parts.push(d.results.length?table(["Game","Winner","Market gave it","With stats","With AI","Paper profit"],
-      d.results.map(r=>[[r.title,el("div",{className:"small soft"},when(r.start))],r.winner,...["A","B","C"].map(v=>v in r.chance?pct(r.chance[v]):"\u2013"),
-        Object.keys(r.bets).length?Object.entries(r.bets).map(([v,p])=>el("div",{className:p>=0?"good":"bad"},`${money(p)} (${VERSION[v].toLowerCase().replace("ai","AI")})`)):"no bet"]))
-      :el("p",{className:"soft"},"No graded games yet."));
-  }
+  parts.push(el("h2",{},"Is it working?"),el("p",{className:"soft small"},"Paper money. Each version starts with 1000."));
+  parts.push(table(["Based on","Verdict","Graded games","Bets","Profit","Bankroll","Against closing price"],
+    Object.entries(d.versions).map(([k,v])=>[VERSION[k],el("div",{className:"wide"},verdict(v,d)),String(v.games),String(v.bets),el("span",{className:v.bets?v.profit>=0?"good":"bad":""},v.bets?money(v.profit):"\u2013"),v.bankroll.toFixed(2),range(v.clv)])));
+  parts.push(el("h2",{},"Recent results"));
+  parts.push(d.results.length?table(["Game","Winner","Market gave it","With stats","With AI","Paper profit"],
+    d.results.map(r=>[[r.title,el("div",{className:"small soft"},when(r.start))],r.winner,...["A","B","C"].map(v=>v in r.chance?pct(r.chance[v]):"\u2013"),
+      Object.keys(r.bets).length?Object.entries(r.bets).map(([v,p])=>el("div",{className:p>=0?"good":"bad"},`${money(p)} (${VERSION[v].toLowerCase().replace("ai","AI")})`)):"no bet"]))
+    :el("p",{className:"soft"},"No graded games yet."));
   if(d.books.length){
     parts.push(el("h2",{},"Your sportsbooks"),el("p",{className:"soft small"},"A smaller cut is better. Beating the closing price is the first real sign of an edge."));
     parts.push(table(["Book","Games","Its cut","Best price","Generous prices","Against closing price","Return"],
