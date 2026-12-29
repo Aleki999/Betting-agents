@@ -160,6 +160,23 @@ def test_research_runs_only_for_chosen_sports(tmp_path, one_nhl_game, capsys):
     assert one_nhl_game.calls == 1 and "| C |" in capsys.readouterr().out
 
 
+def test_nfl_is_researched_by_default(tmp_path, one_nhl_game, monkeypatch):
+    from datetime import datetime, timedelta, timezone
+    from betting.agents.nfl import NFLAgent
+    from betting.models import Event, Quote
+    ev = Event("nfl:1", "nfl", datetime.now(timezone.utc) + timedelta(days=3), "Denver Broncos", "New York Jets")
+    q = [Quote("pinnacle", o, 1.95) for o in ("home", "away")]
+    for name, value in {"upcoming": lambda self, a, b: [ev] if ev.start <= b else [], "ready": lambda self: True,
+                        "quotes": lambda self, e, paid=True: ({"nfl:1": q}, []), "refresh": lambda self, d: None,
+                        "stats": lambda self, e: {"home": .5, "away": .5}, "context": lambda self, e: "",
+                        "assumptions": lambda self, e: ""}.items():
+        monkeypatch.setattr(NFLAgent, name, value)
+    main(["--db", "t.db", "--sport", "nfl", "try-research"])  # finds a game later in the week
+    assert one_nhl_game.calls == 1
+    main(["--db", "t.db", "--sport", "nfl", "picks", "--hours", "100"])
+    assert one_nhl_game.calls == 2
+
+
 def test_try_research_records_nothing(tmp_path, one_nhl_game, capsys):
     from betting.store import Store
     main(["--db", "t.db", "--sport", "nhl", "try-research"])

@@ -33,7 +33,7 @@ if ! grep -q '^ODDS_API_KEY=.' .env 2>/dev/null; then
 fi
 
 if ! grep -q '^ANTHROPIC_API_KEY=.' .env 2>/dev/null; then
-  echo "Optional: AI research on NHL games. It is paid per game, up to 2 US dollars a day unless you change the limit."
+  echo "Optional: AI research on NHL and NFL games. It is paid per game, up to 2 US dollars a day unless you change the limit."
   echo "Paste a Claude API key from https://platform.claude.com (it stays hidden), or press Enter to skip."
   read -rs key || true
   if [ -n "${key:-}" ]; then
@@ -55,12 +55,12 @@ research = sys.argv[3]
 folder.mkdir(parents=True, exist_ok=True)
 jobs = {
     "settle": (["settle"], [{"Hour": 6, "Minute": 10}]),
-    "picks": (["picks", "--no-research"] + (["--skip", "nhl"] if research else []), [{"Hour": 10, "Minute": 10}]),
+    "picks": (["picks", "--no-research"] + (["--skip", "nhl", "--skip", "nfl"] if research else []), [{"Hour": 10, "Minute": 10}]),
     "compare": (["compare"], [{"Hour": 17, "Minute": 10}]),
     "snapshot": (["snapshot"], [{"Minute": 0}, {"Minute": 30}]),
 }
-if research:  # NHL picks wait until starting goalies are usually known
-    jobs["research"] = ([], [{"Hour": h, "Minute": 20} for h in (11, 14, 17, 20)])
+if research:  # NHL and NFL picks wait until starters are usually known
+    jobs["research"] = ([], [{"Hour": h, "Minute": 40} for h in (8, 11, 14, 17, 20)])
 else:
     (folder / "betting-agents.research.plist").unlink(missing_ok=True)
 jobs["app"] = ([], None)

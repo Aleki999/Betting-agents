@@ -89,24 +89,26 @@ agents recorded, and only this computer can open it. The Mac setup keeps it runn
 
 ## AI research (version C)
 
-Off until you add a Claude API key. It covers NHL games only and stops for the day once
+Off until you add a Claude API key. It covers NHL and NFL games and stops for the day once
 another game could pass US$2, so it can cost up to about US$60 a month. Games over the limit still get versions A and B.
 To change that, add to `config.toml`:
 
 ```toml
-research = ["nhl"]          # nhl, soccer, nfl, lol, cs2, or [] for none
+research = ["nhl", "nfl"]   # nhl, soccer, nfl, lol, cs2, or [] for none
 research_daily_usd = 2.0
 ```
 
 See what one game costs, without recording a pick:
 
 ```bash
-betting try-research
+betting try-research               # NHL
+betting --sport nfl try-research
 ```
 
 The limit uses list prices kept in `betting/research.py`. Set a spending limit in the Claude
-Console too. Goalies are usually confirmed late, so on a Mac NHL picks run at 11:20, 14:20,
-17:20 and 20:20, each for the games in the next three and a half hours. To add or change a key later, edit
+Console too. Goalies and NFL inactive lists come late, so on a Mac NHL and NFL picks run at
+8:40, 11:40, 14:40, 17:40 and 20:40, each for the games in the next three and a half hours. Both sports
+share the limit, NHL first, so a full NFL Sunday can use it up before the evening games. To add or change a key later, edit
 `ANTHROPIC_API_KEY=` in `.env` and run `./setup_mac.sh` again.
 
 ## Schedule

@@ -32,7 +32,7 @@ from .store import LOCAL, Store
 ESPORTS = ("lol", "cs2")
 SPORTS = ("nhl", "soccer", "nfl", *ESPORTS)
 ESPORTS_START = date(2025, 9, 1)  # Polymarket lists few matches before this
-RESEARCH = ("nhl",)  # sports with AI research, unless config.toml has `research`
+RESEARCH = ("nhl", "nfl")  # sports with AI research, unless config.toml has `research`
 RESEARCH_USD = 2.0  # daily limit, unless config.toml has `research_daily_usd`
 COMPARE_HOURS = 24.0  # at least; a sport may look further ahead
 
@@ -196,9 +196,9 @@ def do_picks(agent: MarketAgent, store: Store, args: argparse.Namespace, books: 
 
 def try_research(agent: MarketAgent, args: argparse.Namespace, now: datetime, cfg: dict) -> None:
     """Research the next game, show the answer and its cost, and record no prediction."""
-    events = agent.upcoming(now, now + timedelta(hours=48))[:1]
+    events = agent.upcoming(now, now + timedelta(days=7))[:1]
     if not events:
-        print("No games in the next 48 hours")
+        print("No games in the next 7 days")
         return
     event = events[0]
     market = consensus(agent.quotes(events, paid=False)[0][event.id])

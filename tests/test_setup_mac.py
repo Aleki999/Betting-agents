@@ -54,17 +54,17 @@ def test_setup_schedules_jobs_and_keeps_the_key_private(mac):
     assert jobs["app"]["KeepAlive"] and "ANTHROPIC" not in (repo / ".env").read_text()
 
 
-def test_claude_key_turns_on_nhl_research_near_game_time(mac):
+def test_claude_key_turns_on_research_near_game_time(mac):
     home, repo, run, env, _ = mac
     r = run(key="secret-key\nclaude-key\n")
     assert r.returncode == 0 and "claude-key" not in r.stdout
     agents = home / "Library/LaunchAgents"
     job = plistlib.loads((agents / "betting-agents.research.plist").read_bytes())
-    assert [t["Hour"] for t in job["StartCalendarInterval"]] == [11, 14, 17, 20]
+    assert job["StartCalendarInterval"] == [{"Hour": h, "Minute": 40} for h in (8, 11, 14, 17, 20)]
     picks = plistlib.loads((agents / "betting-agents.picks.plist").read_bytes())
-    assert picks["ProgramArguments"][-2:] == ["--skip", "nhl"]  # its picks wait for the research
+    assert picks["ProgramArguments"][-4:] == ["--skip", "nhl", "--skip", "nfl"]  # its picks wait for the research
     subprocess.run(["bash", str(repo / "run.sh"), "research"], env=env, cwd="/", check=True)
-    assert "ran --sport nhl picks --hours 3.5" in (repo / "logs/research.log").read_text()
+    assert "ran picks --hours 3.5 --skip soccer --skip lol --skip cs2" in (repo / "logs/research.log").read_text()
     lines = (repo / ".env").read_text().splitlines()
     (repo / ".env").write_text(lines[0] + "\n")  # key removed: back to picks without research
     run(key="")
