@@ -36,10 +36,10 @@ because macOS blocks scheduled jobs from Desktop, Documents and Downloads.
 cd ~ && git clone https://github.com/Aleki999/Betting-agents.git && ./Betting-agents/setup_mac.sh
 ```
 
-It asks for your odds key, downloads past games and starts a daily schedule: grading at
+It asks for your odds key and an optional Claude API key, downloads past games and starts a daily schedule: grading at
 6:10, picks at 10:10, book comparison at 17:10, closing prices every 30 minutes. Jobs
 missed while the Mac sleeps run once when it wakes; jobs missed while it is off do not run.
-Results are in `reports/` and `logs/`. `./stop_mac.sh` removes the schedule.
+Results are in the app at http://localhost:8765, and in `reports/` and `logs/`. `./stop_mac.sh` removes the schedule.
 
 ## Setup elsewhere
 
@@ -77,8 +77,39 @@ betting backfill
 A prediction is locked once made. Running `picks` again only adds new games.
 `snapshot` uses only free prices (Kalshi and Polymarket), so it costs no credits.
 
-Version C is paid per match, and Counter-Strike can have 40 matches a day. Use `--sport` or
-`--no-research` to limit it.
+## The app
+
+```bash
+betting app
+```
+
+then open http://localhost:8765. There is one page per agent: today's picks with a box to check
+your own book's price, generous prices, results and the running score. It only shows what the
+agents recorded, and only this computer can open it. The Mac setup keeps it running.
+
+## AI research (version C)
+
+Off until you add a Claude API key. It covers NHL games only and stops for the day once
+another game could pass US$2, so it can cost up to about US$60 a month. Games over the limit still get versions A and B.
+To change that, add to `config.toml`:
+
+```toml
+research = ["nhl"]          # nhl, soccer, lol, cs2, or [] for none
+research_daily_usd = 2.0
+```
+
+See what one game costs, without recording a pick:
+
+```bash
+betting try-research
+```
+
+The limit uses list prices kept in `betting/research.py`. Set a spending limit in the Claude
+Console too. Goalies are usually confirmed late, so on a Mac NHL picks run at 11:20, 14:20,
+17:20 and 20:20, each for the games in the next three and a half hours. To add or change a key later, edit
+`ANTHROPIC_API_KEY=` in `.env` and run `./setup_mac.sh` again.
+
+## Schedule
 
 On a Mac, `setup_mac.sh` does this for you. Example schedule for `crontab -e` on Linux, with your own path, on a computer set to Toronto time:
 

@@ -3,4 +3,7 @@
 cd "$(dirname "$0")" || exit 1
 [ -f .env ] && { set -a; . ./.env; set +a; }
 mkdir -p logs
-{ echo "== $(date)"; .venv/bin/betting "$@"; } >> "logs/$1.log" 2>&1
+name=$1
+# Four runs a day, each covering the games until the next one.
+[ "$name" = research ] && set -- --sport nhl picks --hours 3.5
+{ echo "== $(date)"; .venv/bin/betting "$@"; } >> "logs/$name.log" 2>&1

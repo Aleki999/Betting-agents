@@ -32,29 +32,50 @@ if ! grep -q '^ODDS_API_KEY=.' .env 2>/dev/null; then
   fi
 fi
 
+if ! grep -q '^ANTHROPIC_API_KEY=.' .env 2>/dev/null; then
+  echo "Optional: AI research on NHL games. It is paid per game, up to 2 US dollars a day unless you change the limit."
+  echo "Paste a Claude API key from https://platform.claude.com (it stays hidden), or press Enter to skip."
+  read -rs key || true
+  if [ -n "${key:-}" ]; then
+    (umask 077; printf 'ANTHROPIC_API_KEY=%q\n' "$key" >> .env)
+    chmod 600 .env
+  fi
+fi
+research=
+grep -q '^ANTHROPIC_API_KEY=.' .env 2>/dev/null && research=yes
+
 echo "Downloading past games. The first time can take 30 minutes or more; keep the Mac plugged in."
 caffeinate -i .venv/bin/betting backfill
 
-.venv/bin/python - "$here" "$HOME/Library/LaunchAgents" <<'PY'
+.venv/bin/python - "$here" "$HOME/Library/LaunchAgents" "$research" <<'PY'
 import plistlib, sys
 from pathlib import Path
 here, folder = Path(sys.argv[1]), Path(sys.argv[2])
+research = sys.argv[3]
 folder.mkdir(parents=True, exist_ok=True)
 jobs = {
     "settle": (["settle"], [{"Hour": 6, "Minute": 10}]),
-    "picks": (["picks", "--no-research"], [{"Hour": 10, "Minute": 10}]),
+    "picks": (["picks", "--no-research"] + (["--skip", "nhl"] if research else []), [{"Hour": 10, "Minute": 10}]),
     "compare": (["compare"], [{"Hour": 17, "Minute": 10}]),
     "snapshot": (["snapshot"], [{"Minute": 0}, {"Minute": 30}]),
 }
+if research:  # NHL picks wait until starting goalies are usually known
+    jobs["research"] = ([], [{"Hour": h, "Minute": 20} for h in (11, 14, 17, 20)])
+else:
+    (folder / "betting-agents.research.plist").unlink(missing_ok=True)
+jobs["app"] = ([], None)
 for name, (args, times) in jobs.items():
+    args = args or [name]
+    when = {"StartCalendarInterval": times} if times else {"RunAtLoad": True, "KeepAlive": True}
     label = f"betting-agents.{name}"
     (folder / f"{label}.plist").write_bytes(plistlib.dumps({
-        "Label": label, "ProgramArguments": ["/bin/bash", str(here / "run.sh"), *args],
-        "StartCalendarInterval": times}))
+        "Label": label, "ProgramArguments": ["/bin/bash", str(here / "run.sh"), *args], **when}))
 PY
-for name in settle picks compare snapshot; do
+for name in settle picks compare snapshot research app; do
   launchctl bootout "gui/$(id -u)/betting-agents.$name" 2>/dev/null || true
-  launchctl bootstrap "gui/$(id -u)" "$HOME/Library/LaunchAgents/betting-agents.$name.plist"
+  plist="$HOME/Library/LaunchAgents/betting-agents.$name.plist"
+  [ ! -f "$plist" ] || launchctl bootstrap "gui/$(id -u)" "$plist"
 done
 
-echo "Done. Pick sheets appear in $here/reports, book comparisons in $here/logs/compare.log"
+echo "Done. Open the app in your browser: http://localhost:8765"
+echo "Pick sheets also appear in $here/reports, book comparisons in $here/logs/compare.log"

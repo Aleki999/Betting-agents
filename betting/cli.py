@@ -3,22 +3,26 @@ import argparse
 import csv
 import os
 import tomllib
-from datetime import date, datetime, timedelta, timezone
+from datetime import date, datetime, time, timedelta, timezone
 from pathlib import Path
+
+import anthropic
 
 from .agents.base import MarketAgent
 from .agents.esports import EsportsAgent
 from .agents.nfl import NFLAgent
 from .agents.nhl import NHLAgent, team_code
 from .agents.soccer import SoccerAgent
+from .app import serve
 from .books import book_table, value_now
 from .esports_model import backtest as esports_backtest
 from .evaluate import ModelTest
 from .feeds import kalshi_history
 from .feeds.http import FeedError
 from .nhl_model import Backtest, backtest
-from .pipeline import run_picks, run_settle, run_snapshot
-from .research import Researcher
+from .odds import consensus, pool
+from .pipeline import MARKET_WEIGHT, run_picks, run_settle, run_snapshot
+from .research import MODEL, Budget, Researcher
 from .scoring import MIN_BETS, MIN_GAMES, interval, scoreboard
 from .sheet import render
 from .soccer_model import backtest as soccer_backtest
@@ -27,6 +31,8 @@ from .store import LOCAL, Store
 ESPORTS = ("lol", "cs2")
 SPORTS = ("nhl", "soccer", "nfl", *ESPORTS)
 ESPORTS_START = date(2025, 9, 1)  # Polymarket lists few matches before this
+RESEARCH = ("nhl",)  # sports with AI research, unless config.toml has `research`
+RESEARCH_USD = 2.0  # daily limit, unless config.toml has `research_daily_usd`
 COMPARE_HOURS = 24.0  # at least; a sport may look further ahead
 
 
@@ -120,9 +126,15 @@ def print_compare(store: Store, agent: str, books: list[str], found: list, games
         print("  no prices recorded yet")
 
 
-def make_researcher() -> Researcher:
-    import anthropic
-    return Researcher(anthropic.Anthropic())
+def make_researcher(db: str, limit: float, day: date) -> Researcher:
+    """Raises ValueError when Claude cannot be reached, before any game is locked in."""
+    client = anthropic.Anthropic()
+    try:
+        client.models.retrieve(MODEL)  # free
+    except (anthropic.AnthropicError, TypeError) as e:
+        raise ValueError(f"no AI research, Claude API not available ({type(e).__name__}). "
+                         "Check ANTHROPIC_API_KEY") from None
+    return Researcher(client, Budget(db, limit, day))
 
 
 def make_agents(cfg: dict, db: str, only: str | None) -> list[MarketAgent]:
@@ -149,7 +161,7 @@ def do_backfill(agent: MarketAgent, since: int | None, today: date) -> None:
 
 
 def do_picks(agent: MarketAgent, store: Store, args: argparse.Namespace, books: list[str],
-             now: datetime) -> list[str]:
+             now: datetime, cfg: dict) -> list[str]:
     today = now.astimezone(LOCAL).date()
     warnings = [] if agent.has_paid else [
         "no sportsbook prices for esports in The Odds API, so check your book's price by hand"
@@ -160,14 +172,45 @@ def do_picks(agent: MarketAgent, store: Store, args: argparse.Namespace, books: 
     except FeedError as e:
         warnings.append(f"latest results missing, using older ones: {e}")
     within = timedelta(hours=args.hours or agent.hours)
-    warnings += run_picks(agent, store, None if args.no_research else make_researcher(), now, within, books)
-    text = render(store, agent.key, now, now + within, books)
+    researcher = None
+    if not args.no_research and agent.key in cfg.get("research", RESEARCH):
+        try:
+            researcher = make_researcher(args.db, cfg.get("research_daily_usd", RESEARCH_USD), today)
+        except ValueError as e:
+            warnings.append(str(e))
+    warnings += run_picks(agent, store, researcher, now, within, books)
+    if researcher and researcher.budget:
+        print(f"AI research today: ${researcher.budget.spent():.2f} of ${researcher.budget.limit:.2f}")
+    midnight = datetime.combine(today, time(), LOCAL)  # the sheet keeps games from earlier runs today
+    text = render(store, agent.key, midnight, now + within, books)
     out = Path("reports") / f"{agent.key}-{today}.md"
     out.parent.mkdir(exist_ok=True)
     out.write_text(text, encoding="utf-8")
     print(text)
     print(f"Saved to {out}")
     return warnings
+
+
+def try_research(agent: MarketAgent, args: argparse.Namespace, now: datetime, cfg: dict) -> None:
+    """Research the next game, show the answer and its cost, and record no prediction."""
+    events = agent.upcoming(now, now + timedelta(hours=48))[:1]
+    if not events:
+        print("No games in the next 48 hours")
+        return
+    event = events[0]
+    market = consensus(agent.quotes(events, paid=False)[0][event.id])
+    if market is None:
+        raise ValueError(f"{event.title}: no prices yet, try again later")
+    base = pool(market, agent.stats(event), MARKET_WEIGHT)
+    r = make_researcher(args.db, cfg.get("research_daily_usd", RESEARCH_USD), now.astimezone(LOCAL).date())
+    before = r.budget.spent() if r.budget else 0
+    answer = r.forecast(event, base, agent.context(event))
+    print(f"{event.title}, {event.start.astimezone(LOCAL):%a %-I:%M %p} Toronto time")
+    for o, p in answer.probs.items():
+        print(f"  {event.side(o)}: {base[o]:.1%} before research, {p:.1%} after")
+    print(f"  {answer.note}")
+    if r.budget:
+        print(f"  cost ${r.budget.spent() - before:.2f}")
 
 
 def do_compare(agent: MarketAgent, store: Store, hours: float | None, books: list[str],
@@ -199,17 +242,24 @@ def main(argv: list[str] | None = None) -> None:
     p = sub.add_parser("picks", help="predict upcoming games and write the pick sheets")
     p.add_argument("--hours", type=float)
     p.add_argument("--no-research", action="store_true", help="skip version C (no Claude API cost)")
+    p.add_argument("--skip", choices=SPORTS, action="append", default=[], help="leave this sport out")
+    sub.add_parser("try-research", help="AI research on the next game only: shows the cost, records no pick")
     p = sub.add_parser("snapshot", help="record closing prices for games about to start")
     p.add_argument("--minutes", type=float, default=45)
     sub.add_parser("settle", help="grade finished games")
     sub.add_parser("report", help="show whether analysis is beating the market")
     p = sub.add_parser("compare", help="find generous prices at your books and score each book")
     p.add_argument("--hours", type=float)
+    p = sub.add_parser("app", help="open the app: one page per agent, on this computer only")
+    p.add_argument("--port", type=int, default=8765)
     args = ap.parse_args(argv)
 
     cfg = tomllib.loads(Path(args.config).read_text()) if Path(args.config).exists() else {}
     books = cfg.get("books", [])
     store = Store(args.db)
+    if args.cmd == "app":
+        serve(args.db, books, args.port)
+        return
     try:
         agents = make_agents(cfg, args.db, args.sport)
     except ValueError as e:
@@ -218,11 +268,14 @@ def main(argv: list[str] | None = None) -> None:
     warnings: list[str] = []
     failed = 0
 
-    if args.cmd in ("picks", "report", "backtest", "backfill"):
+    agents = [a for a in agents if a.key not in getattr(args, "skip", [])]
+    if args.cmd == "try-research":
+        agents = [a for a in agents if a.key == (args.sport or "nhl")]
+    if args.cmd in ("picks", "report", "backtest", "backfill", "try-research"):
         if args.sport and not agents[0].predicts:
             raise SystemExit(f"{args.sport.upper()} has no prediction model yet, only `compare`")
         agents = [a for a in agents if a.predicts]
-    if args.cmd in ("picks", "backtest"):
+    if args.cmd in ("picks", "backtest", "try-research"):
         for a in agents:
             if not a.ready():
                 warnings.append(f"{a.key.upper()}: no past games stored yet. Run: betting backfill")
@@ -262,7 +315,9 @@ def main(argv: list[str] | None = None) -> None:
                     print_backtest(backtest(agent.games(), load_closing(args.odds) if args.odds else None,
                                              agent.lineups(), args.lineups))
             elif args.cmd == "picks":
-                found = do_picks(agent, store, args, books, now)
+                found = do_picks(agent, store, args, books, now, cfg)
+            elif args.cmd == "try-research":
+                try_research(agent, args, now, cfg)
             elif args.cmd == "snapshot":
                 found = run_snapshot(agent, store, now, timedelta(minutes=args.minutes))
             elif args.cmd == "settle":

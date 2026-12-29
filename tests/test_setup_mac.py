@@ -47,10 +47,28 @@ def test_setup_schedules_jobs_and_keeps_the_key_private(mac):
         assert "secret-key" not in p.read_text()
         d = plistlib.loads(p.read_bytes())
         jobs[d["Label"].split(".")[-1]] = d
-    assert set(jobs) == {"picks", "compare", "snapshot", "settle"}
+    assert set(jobs) == {"picks", "compare", "snapshot", "settle", "app"}
     assert jobs["picks"]["ProgramArguments"] == ["/bin/bash", str(repo / "run.sh"), "picks", "--no-research"]
     assert jobs["snapshot"]["StartCalendarInterval"] == [{"Minute": 0}, {"Minute": 30}]
-    assert (tmp / "launchctl.log").read_text().count("bootstrap") == 4
+    assert (tmp / "launchctl.log").read_text().count("bootstrap") == 5
+    assert jobs["app"]["KeepAlive"] and "ANTHROPIC" not in (repo / ".env").read_text()
+
+
+def test_claude_key_turns_on_nhl_research_near_game_time(mac):
+    home, repo, run, env, _ = mac
+    r = run(key="secret-key\nclaude-key\n")
+    assert r.returncode == 0 and "claude-key" not in r.stdout
+    agents = home / "Library/LaunchAgents"
+    job = plistlib.loads((agents / "betting-agents.research.plist").read_bytes())
+    assert [t["Hour"] for t in job["StartCalendarInterval"]] == [11, 14, 17, 20]
+    picks = plistlib.loads((agents / "betting-agents.picks.plist").read_bytes())
+    assert picks["ProgramArguments"][-2:] == ["--skip", "nhl"]  # its picks wait for the research
+    subprocess.run(["bash", str(repo / "run.sh"), "research"], env=env, cwd="/", check=True)
+    assert "ran --sport nhl picks --hours 3.5" in (repo / "logs/research.log").read_text()
+    lines = (repo / ".env").read_text().splitlines()
+    (repo / ".env").write_text(lines[0] + "\n")  # key removed: back to picks without research
+    run(key="")
+    assert not (agents / "betting-agents.research.plist").exists()
 
 
 def test_running_setup_again_keeps_the_saved_key(mac):

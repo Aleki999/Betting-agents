@@ -124,3 +124,54 @@ def test_compare_skips_esports(tmp_path, monkeypatch):
     monkeypatch.setenv("ODDS_API_KEY", "x")
     with pytest.raises(SystemExit, match="LOL"):
         main(["--db", str(tmp_path / "t.db"), "--sport", "lol", "compare"])
+
+
+@pytest.fixture
+def one_nhl_game(tmp_path, monkeypatch):
+    from datetime import datetime, timedelta, timezone
+    from betting.agents.nhl import NHLAgent
+    from betting.models import Event, Quote
+    from betting.research import Forecast
+    ev = Event("nhl:1", "nhl", datetime.now(timezone.utc) + timedelta(hours=2), "Boston Bruins", "Dallas Stars")
+    q = [Quote("pinnacle", o, 1.95) for o in ("home", "away")]
+    for name, value in {"upcoming": lambda self, a, b: [ev], "quotes": lambda self, e, paid=True: ({"nhl:1": q}, []),
+                        "ready": lambda self: True, "refresh": lambda self, d: None,
+                        "stats": lambda self, e: {"home": .5, "away": .5}, "context": lambda self, e: "",
+                        "assumptions": lambda self, e: ""}.items():
+        monkeypatch.setattr(NHLAgent, name, value)
+    monkeypatch.chdir(tmp_path)
+
+    class Fake:
+        budget = None
+        calls = 0
+
+        def forecast(self, event, base, context):
+            Fake.calls += 1
+            return Forecast({"home": .55, "away": .45}, "Starter out")
+    monkeypatch.setattr("betting.cli.make_researcher", lambda *a: Fake())
+    return Fake
+
+
+def test_research_runs_only_for_chosen_sports(tmp_path, one_nhl_game, capsys):
+    (tmp_path / "off.toml").write_text("research = []\n")
+    main(["--db", "off.db", "--config", "off.toml", "--sport", "nhl", "picks"])
+    assert one_nhl_game.calls == 0
+    main(["--db", "on.db", "--config", "none.toml", "--sport", "nhl", "picks"])
+    assert one_nhl_game.calls == 1 and "| C |" in capsys.readouterr().out
+
+
+def test_try_research_records_nothing(tmp_path, one_nhl_game, capsys):
+    from betting.store import Store
+    main(["--db", "t.db", "--sport", "nhl", "try-research"])
+    out = capsys.readouterr().out
+    assert "Starter out" in out and "Boston Bruins" in out and one_nhl_game.calls == 1
+    assert not Store("t.db").has_prediction("nhl:1")
+
+
+def test_picks_can_skip_a_sport(tmp_path, one_nhl_game, monkeypatch):
+    from betting.agents.soccer import SoccerAgent
+    monkeypatch.setattr(SoccerAgent, "ready", lambda self: True)
+    monkeypatch.setattr(SoccerAgent, "refresh", lambda self, d: None)
+    monkeypatch.setattr(SoccerAgent, "upcoming", lambda self, a, b: [])
+    main(["--db", "t.db", "picks", "--no-research", "--skip", "nhl"])
+    assert not list((tmp_path / "reports").glob("nhl*")) and list((tmp_path / "reports").glob("soccer*"))

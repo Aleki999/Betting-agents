@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'self'">
+<title>Betting agents</title>
+<style>
+:root{color-scheme:light dark;--bg:#f3f5f4;--card:#fff;--ink:#17211d;--soft:#56645d;--line:#dbe1de;--accent:#0a6a4c;--on:#fff;--good:#0a6a4c;--bad:#a83232;--tint:#e4efea}
+@media(prefers-color-scheme:dark){:root{--bg:#121715;--card:#1a211e;--ink:#e8eeeb;--soft:#9daba4;--line:#2d3833;--accent:#5cc7a0;--on:#0d1a15;--good:#5cc7a0;--bad:#f08c84;--tint:#20332b}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+header{background:var(--card);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:1}
+.wrap{max-width:1000px;margin:auto;padding:0 20px}
+[role=tablist]{display:flex;gap:4px;overflow-x:auto}
+[role=tab]{font:inherit;font-weight:600;color:var(--soft);background:none;border:0;border-bottom:3px solid transparent;padding:14px 16px;cursor:pointer;white-space:nowrap}
+[role=tab][aria-selected=true]{color:var(--ink);border-color:var(--accent)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+main.wrap{padding:28px 20px 60px}
+h1{font-size:28px;line-height:1.2;margin:0}
+h2{font-size:19px;margin:36px 0 10px}
+h3{font-size:17px;margin:0}
+p{margin:4px 0;max-width:70ch}.soft{color:var(--soft)}.small{font-size:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:18px;margin:0 0 12px}
+.head{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:10px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%}
+th,td{text-align:left;padding:8px 14px 8px 0;border-top:1px solid var(--line);vertical-align:top}
+thead th{border:0;color:var(--soft);font-size:14px;font-weight:500}
+td b{font-size:17px}
+.bet{display:inline-block;background:var(--tint);color:var(--good);font-weight:600;padding:1px 8px;border-radius:5px}
+.wide{min-width:9em}
+.good{color:var(--good)}.bad{color:var(--bad)}
+.check{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:end;border-top:1px solid var(--line);padding-top:12px;margin-top:6px}
+.check label{font-size:14px;color:var(--soft);display:grid;gap:3px}
+input{font:inherit;width:110px;padding:6px 8px;border:1px solid var(--soft);border-radius:6px;background:var(--bg);color:var(--ink)}
+output{font-size:14px;min-height:1.5em;color:var(--ink)}
+</style>
+<header><div class="wrap" role="tablist" aria-label="Agents"></div></header>
+<main class="wrap" id="page" role="tabpanel" tabindex="-1"></main>
+<script>
+const TABS=[["nhl","NHL"],["soccer","Soccer"],["nfl","NFL"],["lol","LoL"],["cs2","CS2"]];
+const VERSION={A:"Market",B:"Market + stats",C:"Market + stats + AI research"};
+const page=document.getElementById("page"),bar=document.querySelector("[role=tablist]");
+let current,shown="";
+// Text always goes in as text, never as HTML: names and notes come from other sites.
+function el(tag,props,...kids){const n=document.createElement(tag);for(const[k,v]of Object.entries(props||{}))k in n?n[k]=v:n.setAttribute(k,v);n.append(...kids.flat().filter(k=>k!=null&&k!==false));return n}
+const pct=(x,d=1)=>(100*x).toFixed(d)+"%",signed=(x,d=1)=>(x>=0?"+":"\u2212")+pct(Math.abs(x),d);
+const money=x=>(x>=0?"+":"\u2212")+Math.abs(x).toFixed(2);
+const when=t=>new Date(t).toLocaleString([],{weekday:"short",month:"short",day:"numeric",hour:"numeric",minute:"2-digit"});
+const range=r=>r?`${signed(r[1])} (${signed(r[0])} to ${signed(r[2])})`:"\u2013";
+const book=b=>b.replace(/_ca.*$|_eu$/,"").replaceAll("_"," ").replace(/^miseojeu$/,"mise-o-jeu");
+function table(heads,rows){return el("div",{className:"scroll"},el("table",{},el("thead",{},el("tr",{},heads.map(h=>el("th",{scope:"col"},h)))),el("tbody",{},rows.map(r=>el("tr",{},r.map(c=>el("td",{},c)))))))}
+
+function game(g,d){
+  const market=g.versions.find(v=>v.version==="A");
+  const rows=g.versions.map(v=>[VERSION[v.version],...v.probs.map((p,i)=>[el("b",{},pct(p)),el("div",{className:"small soft"},"bet at "+v.min_odds[i].toFixed(2)+"+")]),
+    v.bet?[el("span",{className:"bet"},"Bet "+v.bet.side),el("div",{className:"small soft"},`${v.bet.stake.toFixed(2)} at ${v.bet.odds.toFixed(2)}, ${book(v.bet.book)}${v.bet.yours?"":" (not one of your books)"}`)]:"Pass"]);
+  const notes=g.versions.filter(v=>v.note).map(v=>el("p",{className:"small soft"},(v.version==="C"?"AI research: ":"The model assumes: ")+v.note));
+  const out=el("output",{});
+  const fields=g.sides.map((s,i)=>{const f=el("input",{type:"text",inputMode:"decimal",placeholder:"e.g. 2.10",id:g.id+i});
+    f.oninput=()=>{fields.forEach(o=>{if(o!==f)o.value=""});const o=parseFloat(f.value.replace(",","."));
+      if(!f.value.trim()){out.textContent="";return}
+      if(!(o>1)){out.className="";out.textContent="Enter decimal odds, like 2.10";return}
+      const e=market.probs[i]*o-1;out.className=e>=d.edge?"good":"";
+      out.textContent=e>=d.edge?`Generous: pays ${pct(e)} more than the fair price when this pick was made. Check for news first: prices move.`:e>=0?`About fair (${signed(e)}). Skip it.`:`Pays ${pct(-e)} less than fair. Skip it.`};
+    return f});
+  return el("article",{className:"card"},el("div",{className:"head"},el("h3",{},g.title),el("span",{className:"soft"},when(g.start))),
+    table(["Based on",...g.sides.map(s=>s.name),"Paper bet"],rows),notes,
+    el("div",{className:"check"},g.sides.map((s,i)=>el("label",{htmlFor:g.id+i},"Your price: "+s.name,fields[i])),out));
+}
+function verdict(v,d){
+  if(v.verdict==="PASS")return el("span",{className:"good"},"Beats the market so far");
+  if(v.verdict==="no edge shown")return"No edge shown";
+  return`Too early: ${v.games} of ${d.need_games} games and ${v.clv_bets} of ${d.need_bets} bets`;
+}
+function draw(d){
+  const parts=[el("h1",{},d.name),el("p",{className:"soft"},d.about),el("p",{},d.evidence,d.predicts?" Treat its bets as an experiment.":"")];
+  if(d.predicts){
+    parts.push(el("h2",{},"Upcoming picks"));
+    parts.push(...(d.upcoming.length?d.upcoming.map(g=>game(g,d)):[el("p",{className:"soft"},"No picks right now. New ones appear here after the next daily run, when there are games.")]));
+  }
+  parts.push(el("h2",{},"Generous prices at your books"));
+  parts.push(d.value.length?table(["Game","Bet on","Price","Above fair","Seen"],d.value.map(v=>[[v.title,el("div",{className:"small soft"},when(v.start))],v.side,`${v.odds.toFixed(2)}, ${book(v.book)}`,el("span",{className:"good"},signed(v.value)),when(v.seen)]))
+    :el("p",{className:"soft"},d.key==="lol"||d.key==="cs2"?"The price service lists no esports. Type your book's price on a pick above to check it.":d.books.length?"None at the last check.":"No sportsbook prices recorded yet. They need the odds key from setup and arrive with the daily book comparison."));
+  if(d.predicts){
+    parts.push(el("h2",{},"Is it working?"),el("p",{className:"soft small"},"Paper money. Each version starts with 1000."));
+    parts.push(table(["Based on","Verdict","Graded games","Bets","Profit","Bankroll","Against closing price"],
+      Object.entries(d.versions).map(([k,v])=>[VERSION[k],el("div",{className:"wide"},verdict(v,d)),String(v.games),String(v.bets),el("span",{className:v.bets?v.profit>=0?"good":"bad":""},v.bets?money(v.profit):"\u2013"),v.bankroll.toFixed(2),range(v.clv)])));
+    parts.push(el("h2",{},"Recent results"));
+    parts.push(d.results.length?table(["Game","Winner","Market gave it","With stats","With AI","Paper profit"],
+      d.results.map(r=>[[r.title,el("div",{className:"small soft"},when(r.start))],r.winner,...["A","B","C"].map(v=>v in r.chance?pct(r.chance[v]):"\u2013"),
+        Object.keys(r.bets).length?Object.entries(r.bets).map(([v,p])=>el("div",{className:p>=0?"good":"bad"},`${money(p)} (${VERSION[v].toLowerCase().replace("ai","AI")})`)):"no bet"]))
+      :el("p",{className:"soft"},"No graded games yet."));
+  }
+  if(d.books.length){
+    parts.push(el("h2",{},"Your sportsbooks"),el("p",{className:"soft small"},"A smaller cut is better. Beating the closing price is the first real sign of an edge."));
+    parts.push(table(["Book","Games","Its cut","Best price","Generous prices","Against closing price","Return"],
+      d.books.map(b=>[book(b.book),String(b.games),pct(b.cut),pct(b.best,0),String(b.value_bets),range(b.clv),range(b.returns)])));
+  }
+  page.replaceChildren(...parts);
+}
+async function load(key,quiet){
+  current=key;
+  for(const t of bar.children){const on=t.dataset.key===key;t.setAttribute("aria-selected",on);t.tabIndex=on?0:-1}
+  if(!quiet){shown="";page.replaceChildren(el("p",{className:"soft"},"Loading\u2026"))}
+  try{
+    const r=await fetch("/api/"+key);if(!r.ok)throw 0;const text=await r.text();
+    // A quiet refresh redraws only when something changed and no price is being typed.
+    if(current!==key||text===shown||(quiet&&[...document.querySelectorAll("input")].some(i=>i.value)))return;
+    shown=text;draw(JSON.parse(text));
+  }catch{if(current===key&&!quiet)page.replaceChildren(el("h1",{},"Can't load this agent"),el("p",{},"The app may have stopped. Run setup again, or start it with: betting app"))}
+}
+TABS.forEach(([k,n])=>{const t=el("button",{type:"button",role:"tab",id:"tab-"+k,"aria-controls":"page",onclick:()=>{location.hash=k}},n);t.setAttribute("role","tab");t.dataset.key=k;bar.append(t)});
+bar.onkeydown=e=>{const i=TABS.findIndex(t=>t[0]===current),s={ArrowRight:1,ArrowLeft:-1}[e.key];if(s){const k=TABS[(i+s+TABS.length)%TABS.length][0];location.hash=k;document.getElementById("tab-"+k).focus()}};
+const start=()=>{const k=location.hash.slice(1);load(TABS.some(t=>t[0]===k)?k:"nhl")};
+addEventListener("hashchange",start);start();
+setInterval(()=>load(current,true),60000);
+</script>
+</html>

@@ -18,5 +18,8 @@ betting = "betting.cli:main"
 [tool.setuptools.packages.find]
 include = ["betting*"]
 
+[tool.setuptools.package-data]
+betting = ["app.html"]
+
 [tool.pytest.ini_options]
 testpaths = ["tests"]
